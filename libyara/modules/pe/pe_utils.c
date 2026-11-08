@@ -107,6 +107,38 @@ int64_t pe_rva_to_offset(PE* pe, uint64_t rva)
 {
   PIMAGE_SECTION_HEADER section = NULL;
 
+  uint32_t section_alignment;
+
+  // pe->header is cleared at the end of module_load, so read the alignment
+  // from the parsed module object in that case.
+  if (pe->header != NULL)
+  {
+    section_alignment = yr_le32toh(OptionalHeader(pe, SectionAlignment));
+  }
+  else
+  {
+    if (pe->object == NULL)
+      return -1;
+
+    int64_t sa = yr_object_get_integer(pe->object, "section_alignment");
+
+    if (sa == YR_UNDEFINED)
+      return -1;
+
+    section_alignment = (uint32_t) sa;
+  }
+
+  // When SectionAlignment is smaller than a page, the Windows loader ignores
+  // the section table and maps the file at ImageBase. In that case an RVA is
+  // also a file offset.
+  if (section_alignment < PE_PAGE_SIZE)
+  {
+    if (rva >= pe->data_size)
+      return -1;
+
+    return (int64_t) rva;
+  }
+
   DWORD lowest_section_rva = 0xffffffff;
   DWORD section_rva = 0;
   DWORD section_offset = 0;
@@ -115,7 +147,6 @@ int64_t pe_rva_to_offset(PE* pe, uint64_t rva)
   int64_t result;
   int64_t num_sections;
   uint32_t file_alignment;
-  uint32_t section_alignment;
 
   int i = 0;
 
@@ -128,7 +159,6 @@ int64_t pe_rva_to_offset(PE* pe, uint64_t rva)
     num_sections = yr_min(
         yr_le16toh(pe->header->FileHeader.NumberOfSections), MAX_PE_SECTIONS);
     file_alignment = yr_le32toh(OptionalHeader(pe, FileAlignment));
-    section_alignment = yr_le32toh(OptionalHeader(pe, SectionAlignment));
   }
   else
   {
