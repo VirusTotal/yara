@@ -20,10 +20,18 @@ Make sure you have ``automake``, ``libtool``, ``make``  and ``gcc`` and ``pkg-co
 
     sudo apt-get install automake libtool make gcc pkg-config
 
+openSUSE users can use::
+
+    sudo zypper install automake libtool make gcc pkg-config
+
 If you plan to modify YARA's source code you may also need ``flex`` and
 ``bison`` for generating lexers and parsers::
 
    sudo apt-get install flex bison
+
+openSUSE users can use::
+
+   sudo zypper install flex bison
 
 Compile and install YARA in the standard way::
 
@@ -42,7 +50,9 @@ YARA is going to work fine but you won't be able to use the disabled features.
 The ``configure`` script will automatically detect if OpenSSL is installed or
 not. If you want to enforce the OpenSSL-dependent features you must pass
 ``--with-crypto`` to the ``configure`` script. Ubuntu and Debian users can use
-``sudo apt-get install libssl-dev`` to install the OpenSSL library.
+``sudo apt-get install libssl-dev`` to install the OpenSSL library. openSUSE
+users can use ``sudo zypper install libopenssl-devel`` to install the OpenSSL
+library.
 
 The following modules are not compiled into YARA by default:
 
@@ -67,13 +77,15 @@ choose to install you'll need the following libraries:
         ``libjansson-dev``, if ``sudo apt-get install libjansson-dev`` doesn't
         work for you then get the source code from
         `its repository <https://github.com/akheron/jansson>`_.
+        SLES and openSUSE provide it in ``libjansson-devel``.
 
 
 * magic:
         Depends on *libmagic*, a library used by the Unix standard program
         `file <http://en.wikipedia.org/wiki/File_(command)>`_.
         Ubuntu, Debian and CentOS include a package
-        ``libmagic-dev``. The source code can be found
+        ``libmagic-dev``. SLES and openSUSE provide it in ``file-devel``.
+        The source code can be found
         `here <ftp://ftp.astron.com/pub/file/>`_.
 
 Installing with vcpkg
