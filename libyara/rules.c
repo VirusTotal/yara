@@ -552,6 +552,24 @@ YR_API int yr_rules_load_stream(YR_STREAM* stream, YR_RULES** rules)
   return result;
 }
 
+static size_t stream_read_file(
+    void* ptr,
+    size_t size,
+    size_t count,
+    void* user_data)
+{
+  return fread(ptr, size, count, (FILE*) user_data);
+}
+
+static size_t stream_write_file(
+    const void* ptr,
+    size_t size,
+    size_t count,
+    void* user_data)
+{
+  return fwrite(ptr, size, count, (FILE*) user_data);
+}
+
 YR_API int yr_rules_load(const char* filename, YR_RULES** rules)
 {
   int result;
@@ -563,7 +581,7 @@ YR_API int yr_rules_load(const char* filename, YR_RULES** rules)
     return ERROR_COULD_NOT_OPEN_FILE;
 
   stream.user_data = fh;
-  stream.read = (YR_STREAM_READ_FUNC) fread;
+  stream.read = stream_read_file;
 
   result = yr_rules_load_stream(&stream, rules);
 
@@ -587,7 +605,7 @@ YR_API int yr_rules_save(YR_RULES* rules, const char* filename)
     return ERROR_COULD_NOT_OPEN_FILE;
 
   stream.user_data = fh;
-  stream.write = (YR_STREAM_WRITE_FUNC) fwrite;
+  stream.write = stream_write_file;
 
   result = yr_rules_save_stream(rules, &stream);
 

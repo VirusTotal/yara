@@ -303,6 +303,12 @@ YR_API int yr_compiler_create(YR_COMPILER** compiler)
   return result;
 }
 
+static int free_object(void* value)
+{
+  yr_object_destroy((YR_OBJECT*) value);
+  return ERROR_SUCCESS;
+}
+
 YR_API void yr_compiler_destroy(YR_COMPILER* compiler)
 {
   if (compiler->arena != NULL)
@@ -324,9 +330,7 @@ YR_API void yr_compiler_destroy(YR_COMPILER* compiler)
     yr_hash_table_destroy(compiler->sz_table, NULL);
 
   if (compiler->objects_table != NULL)
-    yr_hash_table_destroy(
-        compiler->objects_table,
-        (YR_HASH_TABLE_FREE_VALUE_FUNC) yr_object_destroy);
+    yr_hash_table_destroy(compiler->objects_table, free_object);
 
   if (compiler->atoms_config.free_quality_table)
     yr_free(compiler->atoms_config.quality_table);
