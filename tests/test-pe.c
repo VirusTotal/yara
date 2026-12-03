@@ -753,6 +753,20 @@ int main(int argc, char** argv)
       }",
       "tests/data/mtxex.dll");
 
+  // mtxex_export_name_at_end.dll is mtxex.dll with the export directory Name
+  // RVA changed from 0x2650 to 0x61f6, pointing at a copy of "mtxex.dll" in the
+  // last ten bytes of the file.
+  assert_true_rule_file(
+      "import \"pe\" \
+      rule test { \
+        condition: \
+          pe.number_of_exports == 4 and \
+          pe.dll_name == \"mtxex.dll\" and \
+          pe.export_details[0].name == \"DllGetClassObject\" and \
+          pe.exports(\"SafeRef\") \
+      }",
+      "tests/data/mtxex_export_name_at_end.dll");
+
   assert_true_rule_file(
       "import \"pe\" \
       rule test { \
