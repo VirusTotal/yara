@@ -1180,6 +1180,54 @@ int main(int argc, char** argv)
     free(pe_buf);
   }
 
+  // When SectionAlignment is smaller than the page size, the Windows loader
+  // ignores the section table and maps the file at ImageBase, so an RVA is
+  // also a file offset even when it falls outside every section.
+  assert_true_rule_file(
+      "import \"pe\" \
+      rule rva_to_offset_section_alignment_0x100 { \
+        condition: \
+          pe.rva_to_offset(0x14c0) == 0x14c0 and \
+          pe.entry_point == 0x14c0 \
+      }",
+      "tests/data/pe_section_alignment_0x100");
+
+  assert_true_rule_file(
+      "import \"pe\" \
+      rule entry_point_section_alignment_0x100 { \
+        strings: \
+          $first_bytes = {83 ec 0c c7 05 94 53 40 00 00 00} \
+        condition: \
+          $first_bytes at pe.entry_point \
+      }",
+      "tests/data/pe_section_alignment_0x100");
+
+  // The same rule must work after module_load clears pe->header, so that
+  // pe.rva_to_offset() reads SectionAlignment from the module object.
+  {
+    char* pe_buf;
+    int pe_sz = read_file(
+        prefix_top_srcdir("tests/data/pe_section_alignment_0x100"), &pe_buf);
+    assert_true_expr(pe_sz > 0);
+
+    TRANSIENT_BLOCK_SPEC spec = {0, (const uint8_t*) pe_buf, (size_t) pe_sz};
+
+    assert_true_expr(
+        matches_transient_blocks(
+            "import \"pe\" \
+            rule rva_to_offset_section_alignment_0x100_module { \
+              condition: \
+                pe.rva_to_offset(0x14c0) == 0x14c0 and \
+                pe.entry_point == 0x14c0 \
+            }",
+            &spec,
+            1,
+            0,
+            0) == 1);
+
+    free(pe_buf);
+  }
+
   yr_finalize();
 
   YR_DEBUG_FPRINTF(
