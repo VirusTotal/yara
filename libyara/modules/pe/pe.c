@@ -1608,9 +1608,6 @@ static void pe_parse_exports(PE* pe)
         (char*) (pe->data + offset), name_len, pe->object, "dll_name");
   }
 
-  if (number_of_exports * sizeof(DWORD) > pe->data_size - offset)
-    return;
-
   if (yr_le32toh(exports->NumberOfNames) > 0)
   {
     offset = pe_rva_to_offset(pe, yr_le32toh(exports->AddressOfNames));
