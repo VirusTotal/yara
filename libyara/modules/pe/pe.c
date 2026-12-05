@@ -719,7 +719,7 @@ static void pe_parse_version_info(PIMAGE_RESOURCE_DATA_ENTRY rsrc_data, PE* pe)
 }
 
 static void pe_set_resource_string_or_id(
-    IMAGE_RESOURCE_DIR_STRING_U* rsrc_string,
+    const IMAGE_RESOURCE_DIR_STRING_U* rsrc_string,
     int rsrc_int,
     const char* string_description,
     const char* int_description,
@@ -735,7 +735,7 @@ static void pe_set_resource_string_or_id(
     if (fits_in_pe(pe, rsrc_string->NameString, length))
     {
       yr_set_sized_string(
-          (char*) rsrc_string->NameString,
+          (const char*) rsrc_string->NameString,
           length,
           pe->object,
           string_description,
@@ -754,11 +754,13 @@ static int pe_collect_resources(
     int rsrc_type,
     int rsrc_id,
     int rsrc_language,
-    IMAGE_RESOURCE_DIR_STRING_U* type_string,
-    IMAGE_RESOURCE_DIR_STRING_U* name_string,
-    IMAGE_RESOURCE_DIR_STRING_U* lang_string,
-    PE* pe)
+    const IMAGE_RESOURCE_DIR_STRING_U* type_string,
+    const IMAGE_RESOURCE_DIR_STRING_U* name_string,
+    const IMAGE_RESOURCE_DIR_STRING_U* lang_string,
+    void* cb_data)
 {
+  PE* pe = (PE*) cb_data;
+
   // Don't collect too many resources.
   if (pe->resources >= MAX_RESOURCES)
     return RESOURCE_CALLBACK_ABORT;
@@ -2326,8 +2328,7 @@ static void pe_parse_header(PE* pe, uint64_t base_address, int flags)
     data_dir++;
   }
 
-  pe_iterate_resources(
-      pe, (RESOURCE_CALLBACK_FUNC) pe_collect_resources, (void*) pe);
+  pe_iterate_resources(pe, pe_collect_resources, (void*) pe);
 
   yr_set_integer(pe->resources, pe->object, "number_of_resources");
   yr_set_integer(pe->version_infos, pe->object, "number_of_version_infos");
@@ -4501,6 +4502,12 @@ void free_dlls(IMPORTED_DLL* dll)
   }
 }
 
+static int free_hash_value(void* value)
+{
+  yr_free(value);
+  return ERROR_SUCCESS;
+}
+
 int module_unload(YR_OBJECT* module_object)
 {
   PE* pe = (PE*) module_object->data;
@@ -4509,8 +4516,7 @@ int module_unload(YR_OBJECT* module_object)
     return ERROR_SUCCESS;
 
   if (pe->hash_table != NULL)
-    yr_hash_table_destroy(
-        pe->hash_table, (YR_HASH_TABLE_FREE_VALUE_FUNC) yr_free);
+    yr_hash_table_destroy(pe->hash_table, free_hash_value);
 
   free_dlls(pe->imported_dlls);
   free_dlls(pe->delay_imported_dlls);
