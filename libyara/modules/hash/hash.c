@@ -864,6 +864,12 @@ int module_load(
   return ERROR_SUCCESS;
 }
 
+static int free_hash_value(void* value)
+{
+  yr_free(value);
+  return ERROR_SUCCESS;
+}
+
 int module_unload(YR_OBJECT* module_object)
 {
   YR_DEBUG_FPRINTF(2, stderr, "- %s() {}\n", __FUNCTION__);
@@ -871,7 +877,7 @@ int module_unload(YR_OBJECT* module_object)
   YR_HASH_TABLE* hash_table = (YR_HASH_TABLE*) module_object->data;
 
   if (hash_table != NULL)
-    yr_hash_table_destroy(hash_table, (YR_HASH_TABLE_FREE_VALUE_FUNC) yr_free);
+    yr_hash_table_destroy(hash_table, free_hash_value);
 
   return ERROR_SUCCESS;
 }

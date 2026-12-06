@@ -33,6 +33,24 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "util.h"
 
+static size_t stream_read_file(
+    void* ptr,
+    size_t size,
+    size_t count,
+    void* user_data)
+{
+  return fread(ptr, size, count, (FILE*) user_data);
+}
+
+static size_t stream_write_file(
+    const void* ptr,
+    size_t size,
+    size_t count,
+    void* user_data)
+{
+  return fwrite(ptr, size, count, (FILE*) user_data);
+}
+
 static void basic_tests()
 {
   YR_ARENA* arena;
@@ -152,8 +170,8 @@ static void advanced_tests()
   assert_true_expr(fh != NULL);
 
   stream.user_data = fh;
-  stream.write = (YR_STREAM_WRITE_FUNC) fwrite;
-  stream.read = (YR_STREAM_READ_FUNC) fread;
+  stream.write = stream_write_file;
+  stream.read = stream_read_file;
 
   if (yr_arena_save_stream(arena, &stream) != ERROR_SUCCESS)
     exit(EXIT_FAILURE);
@@ -218,8 +236,8 @@ static void corrupt_stream_tests()
 
   YR_STREAM stream;
   stream.user_data = fh;
-  stream.read = (YR_STREAM_READ_FUNC) fread;
-  stream.write = (YR_STREAM_WRITE_FUNC) fwrite;
+  stream.read = stream_read_file;
+  stream.write = stream_write_file;
 
   YR_ARENA* arena = NULL;
   assert_true_expr(
@@ -273,8 +291,8 @@ static void corrupt_reloc_offset_tests()
 
   YR_STREAM stream;
   stream.user_data = fh;
-  stream.read = (YR_STREAM_READ_FUNC) fread;
-  stream.write = (YR_STREAM_WRITE_FUNC) fwrite;
+  stream.read = stream_read_file;
+  stream.write = stream_write_file;
 
   YR_ARENA* arena = NULL;
   assert_true_expr(
@@ -327,8 +345,8 @@ static void corrupt_reloc_target_tests()
 
   YR_STREAM stream;
   stream.user_data = fh;
-  stream.read = (YR_STREAM_READ_FUNC) fread;
-  stream.write = (YR_STREAM_WRITE_FUNC) fwrite;
+  stream.read = stream_read_file;
+  stream.write = stream_write_file;
 
   YR_ARENA* arena = NULL;
   assert_true_expr(
@@ -352,8 +370,8 @@ static void corrupt_num_buffers_tests()
 
   YR_STREAM stream;
   stream.user_data = fh;
-  stream.read = (YR_STREAM_READ_FUNC) fread;
-  stream.write = (YR_STREAM_WRITE_FUNC) fwrite;
+  stream.read = stream_read_file;
+  stream.write = stream_write_file;
 
   YR_ARENA* arena = NULL;
   assert_true_expr(

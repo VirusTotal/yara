@@ -1419,6 +1419,15 @@ static void unload_modules_data()
   modules_data_list = NULL;
 }
 
+static size_t stream_read_file(
+    void* ptr,
+    size_t size,
+    size_t count,
+    void* user_data)
+{
+  return fread(ptr, size, count, (FILE*) user_data);
+}
+
 int _tmain(int argc, const char_t** argv)
 {
   COMPILER_RESULTS cr;
@@ -1546,7 +1555,7 @@ int _tmain(int argc, const char_t** argv)
       YR_STREAM stream;
 
       stream.user_data = fh;
-      stream.read = (YR_STREAM_READ_FUNC) fread;
+      stream.read = stream_read_file;
 
       result = yr_rules_load_stream(&stream, &rules);
 

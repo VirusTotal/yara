@@ -333,6 +333,12 @@ YR_API int yr_scanner_create(YR_RULES* rules, YR_SCANNER** scanner)
   return ERROR_SUCCESS;
 }
 
+static int free_object(void* value)
+{
+  yr_object_destroy((YR_OBJECT*) value);
+  return ERROR_SUCCESS;
+}
+
 YR_API void yr_scanner_destroy(YR_SCANNER* scanner)
 {
   YR_DEBUG_FPRINTF(2, stderr, "- %s() {} \n", __FUNCTION__);
@@ -357,9 +363,7 @@ YR_API void yr_scanner_destroy(YR_SCANNER* scanner)
 
   if (scanner->objects_table != NULL)
   {
-    yr_hash_table_destroy(
-        scanner->objects_table,
-        (YR_HASH_TABLE_FREE_VALUE_FUNC) yr_object_destroy);
+    yr_hash_table_destroy(scanner->objects_table, free_object);
   }
 
 #ifdef YR_PROFILING_ENABLED
@@ -822,10 +826,11 @@ YR_API YR_RULE* yr_scanner_last_error_rule(YR_SCANNER* scanner)
   return &scanner->rules->rules_table[scanner->last_error_string->rule_idx];
 }
 
-static int sort_by_cost_desc(
-    const struct YR_RULE_PROFILING_INFO* r1,
-    const struct YR_RULE_PROFILING_INFO* r2)
+static int sort_by_cost_desc(const void* a, const void* b)
 {
+  const YR_RULE_PROFILING_INFO* r1 = (const YR_RULE_PROFILING_INFO*) a;
+  const YR_RULE_PROFILING_INFO* r2 = (const YR_RULE_PROFILING_INFO*) b;
+
   if (r1->cost < r2->cost)
     return 1;
 
@@ -872,7 +877,7 @@ YR_API YR_RULE_PROFILING_INFO* yr_scanner_get_profiling_info(
       profiling_info,
       scanner->rules->num_rules,
       sizeof(YR_RULE_PROFILING_INFO),
-      (int (*)(const void*, const void*)) sort_by_cost_desc);
+      sort_by_cost_desc);
 
   profiling_info[scanner->rules->num_rules].rule = NULL;
   profiling_info[scanner->rules->num_rules].cost = 0;

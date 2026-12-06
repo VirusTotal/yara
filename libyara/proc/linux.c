@@ -193,12 +193,15 @@ YR_API const uint8_t* yr_process_fetch_memory_block_data(YR_MEMORY_BLOCK* block)
     }
     else
     {
-      fd = open(proc_info->map_path, O_RDONLY);
+      // O_NONBLOCK so a FIFO/FUSE/hung-NFS path cannot stall the scanner;
+      // O_NOFOLLOW|O_NOCTTY for hygiene. Re-verify type on the opened fd.
+      fd = open(proc_info->map_path, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_NOCTTY);
       // Double-check against race conditions
       struct stat st2;
-      if (fstat(fd, &st2) < 0)
+      if (fd < 0 || fstat(fd, &st2) < 0 || !S_ISREG(st2.st_mode))
       {
-        close(fd);
+        if (fd >= 0)
+          close(fd);
         fd = -1;
       }
       else if ((st.st_dev != st2.st_dev) || (st.st_ino != st2.st_ino))

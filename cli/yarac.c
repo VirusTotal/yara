@@ -171,6 +171,15 @@ static void report_error(
   }
 }
 
+static size_t stream_write_file(
+    const void* ptr,
+    size_t size,
+    size_t count,
+    void* user_data)
+{
+  return fwrite(ptr, size, count, (FILE*) user_data);
+}
+
 int _tmain(int argc, const char_t** argv)
 {
   COMPILER_RESULTS cr;
@@ -269,7 +278,7 @@ int _tmain(int argc, const char_t** argv)
     YR_STREAM stream;
 
     stream.user_data = fh;
-    stream.write = (YR_STREAM_WRITE_FUNC) fwrite;
+    stream.write = stream_write_file;
 
     result = yr_rules_save_stream(rules, &stream);
 
