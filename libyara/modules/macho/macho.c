@@ -218,7 +218,12 @@ void macho_handle_unixthread(
   // command_size is the size indicated in yr_thread_command_t structure, but
   // limited to the data's size because we can't rely on the structure having
   // a valid size.
-  uint32_t command_size = yr_min(size, ((yr_thread_command_t*) data)->cmdsize);
+  uint32_t cmdsize = ((yr_thread_command_t*) data)->cmdsize;
+
+  if (should_swap)
+    cmdsize = yr_bswap32(cmdsize);
+
+  uint32_t command_size = yr_min(size, cmdsize);
 
   // command_size should be at least the size of yr_thread_command_t.
   if (command_size < sizeof(yr_thread_command_t))
