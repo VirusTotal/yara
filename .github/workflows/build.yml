@@ -70,6 +70,39 @@ jobs:
       - name: Build
         run: make clean && make
 
+  windows-arm64-build:
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v2
+      - name: Install dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANGARM64
+          install: >-
+            autoconf
+            automake
+            bison
+            flex
+            libtool
+            make
+            mingw-w64-clang-aarch64-clang
+            mingw-w64-clang-aarch64-pkgconf
+            mingw-w64-clang-aarch64-openssl
+      - name: Prepare for building
+        run: |
+          ./bootstrap.sh
+          ./configure
+      - name: Build
+        run: make clean && make
+      - name: Run tests
+        run: make check
+      - name: Print tests errors
+        if: ${{ failure() }}
+        run: cat test-suite.log
+
   macosx-build:
     runs-on: macos-latest
     steps:
