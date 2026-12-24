@@ -132,6 +132,24 @@ int main(int argc, char** argv)
       "tests/data/"
       "756684f4017ba7e931a26724ae61606b16b5f8cc84ed38a260a34e50c5016f59");
 
+  // This file has 10 interfaces, each with a method that has 1600 parameters.
+  // Its Param table has more than MAX_ROWS_PER_TABLE rows, but that must not
+  // prevent the classes and the tables that come next from being parsed.
+  assert_true_rule_file(
+      "import \"dotnet\" \
+      rule test { \
+        condition: \
+          dotnet.number_of_assembly_refs == 1 and \
+          dotnet.assembly_refs[0].name == \"mscorlib\" and \
+          dotnet.number_of_classes == 10 and \
+          dotnet.classes[9].fullname == \"Large.Interface9\" and \
+          dotnet.classes[9].number_of_methods == 1 and \
+          dotnet.classes[9].methods[0].name == \"Method\" and \
+          dotnet.classes[9].methods[0].number_of_parameters == 1600 and \
+          dotnet.classes[9].methods[0].parameters[1599].name == \"p1599\" \
+      }",
+      "tests/data/dotnet_large_table");
+
   assert_false_rule(
       "import \"dotnet\" \
       rule test { \

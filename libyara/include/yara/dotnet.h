@@ -211,6 +211,8 @@ typedef struct _TILDE_HEADER
 #define MAX_GEN_PARAM_COUNT 1000
 #define MAX_METHOD_COUNT    20000
 #define MAX_STRING_LENGTH   10000
+// Rows past this limit are ignored when walking the metadata tables
+#define MAX_ROWS_PER_TABLE  15000
 // Sanity check for loops in type parser
 #define MAX_TYPE_DEPTH      0x10
 #define MAX_NAMESPACE_DEPTH 0x0a

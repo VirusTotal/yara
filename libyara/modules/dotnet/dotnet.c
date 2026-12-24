@@ -1124,7 +1124,10 @@ static void parse_type_parents(
   }
 
   // linear search for every interface that the class implements
-  for (uint32_t idx = 0; idx < ctx->tables->intefaceimpl.RowCount; ++idx)
+  uint32_t num_rows = yr_min(
+      ctx->tables->intefaceimpl.RowCount, MAX_ROWS_PER_TABLE);
+
+  for (uint32_t idx = 0; idx < num_rows; ++idx)
   {
     const uint8_t* data = get_table_offset(&ctx->tables->intefaceimpl, idx + 1);
     if (!data)
@@ -1295,7 +1298,10 @@ static void parse_generic_params(
   result->len = 0;
 
   // Walk the GenericParam table to find GenParameters of the class/method
-  for (uint32_t idx = 0; idx < ctx->tables->genericparam.RowCount; ++idx)
+  uint32_t num_rows = yr_min(
+      ctx->tables->genericparam.RowCount, MAX_ROWS_PER_TABLE);
+
+  for (uint32_t idx = 0; idx < num_rows; ++idx)
   {
     const uint8_t* data = get_table_offset(&ctx->tables->genericparam, idx + 1);
     if (!data)
@@ -1351,6 +1357,9 @@ static void parse_methods(
   uint32_t out_idx = 0;
   for (uint32_t idx = 0; idx < method_count; ++idx)
   {
+    if (methodlist + idx > MAX_ROWS_PER_TABLE)
+      break;
+
     const uint8_t* data = get_table_offset(
         &ctx->tables->methoddef, methodlist + idx);
 
@@ -1504,7 +1513,10 @@ static char* parse_enclosing_types(
   const uint8_t* str_heap = ctx->str_heap;
   uint32_t str_size = ctx->str_size;
 
-  for (uint32_t idx = 0; idx < ctx->tables->nestedclass.RowCount; ++idx)
+  uint32_t num_rows = yr_min(
+      ctx->tables->nestedclass.RowCount, MAX_ROWS_PER_TABLE);
+
+  for (uint32_t idx = 0; idx < num_rows; ++idx)
   {
     const uint8_t* nested_data = get_table_offset(
         &ctx->tables->nestedclass, idx + 1);
@@ -1567,7 +1579,10 @@ static void parse_user_types(const CLASS_CONTEXT* ctx)
   // offset as some classes can get skipped
   uint32_t out_idx = 0;
   // skip first class as it's module pseudo class -> start at index 1
-  for (uint32_t idx = 0; idx < ctx->tables->typedef_.RowCount; ++idx)
+  uint32_t num_rows = yr_min(
+      ctx->tables->typedef_.RowCount, MAX_ROWS_PER_TABLE);
+
+  for (uint32_t idx = 0; idx < num_rows; ++idx)
   {
     YR_OBJECT* out_obj = ctx->pe->object;
     // Tables indexing starts at 1
@@ -1922,6 +1937,7 @@ void dotnet_parse_tilde_2(
                                     yr_le32toh(streams->tilde->Size);
 
   uint32_t num_rows = 0;
+  uint32_t rows_to_walk = 0;
   uint32_t valid_rows = 0;
   uint32_t* row_offset = NULL;
   uint8_t* table_offset = NULL;
@@ -2002,11 +2018,15 @@ void dotnet_parse_tilde_2(
 
     num_rows = yr_le32toh(*(row_offset + matched_bits));
 
-    // Make sure that num_rows has a reasonable value. For example
-    // edc05e49dd3810be67942b983455fd43 sets a large value for number of
-    // rows for the BIT_MODULE section.
-    if (num_rows > 15000)
+    // Make sure that num_rows has a reasonable value, all the tables must fit
+    // in the stream. For example edc05e49dd3810be67942b983455fd43 sets a large
+    // value for number of rows for the BIT_MODULE section.
+    if ((int64_t) num_rows > tilde_stream_end - table_offset)
       return;
+
+    // Walk only the first rows of very large tables. Notice that finding where
+    // the next table starts still requires the actual number of rows.
+    rows_to_walk = yr_min(num_rows, MAX_ROWS_PER_TABLE);
 
     // Those tables which exist, but that we don't care about must be
     // skipped.
@@ -2182,7 +2202,7 @@ void dotnet_parse_tilde_2(
       row_size = (1 + 1 + index_size + index_sizes.blob);
       row_ptr = table_offset;
 
-      for (i = 0; i < num_rows; i++)
+      for (i = 0; i < rows_to_walk; i++)
       {
         if (!fits_in_pe(pe, row_ptr, row_size))
           break;
@@ -2289,7 +2309,7 @@ void dotnet_parse_tilde_2(
       {
         row_ptr = table_offset;
 
-        for (i = 0; i < num_rows; i++)
+        for (i = 0; i < rows_to_walk; i++)
         {
           if (!fits_in_pe(pe, row_ptr, row_size))
             break;
@@ -2627,7 +2647,7 @@ void dotnet_parse_tilde_2(
       // NULL. Instead use 'counter'.
       counter = 0;
 
-      for (i = 0; i < num_rows; i++)
+      for (i = 0; i < rows_to_walk; i++)
       {
         moduleref_table = (PMODULEREF_TABLE) row_ptr;
 
@@ -2692,7 +2712,7 @@ void dotnet_parse_tilde_2(
       // valid. Instead use 'counter'.
       counter = 0;
 
-      for (i = 0; i < num_rows; i++)
+      for (i = 0; i < rows_to_walk; i++)
       {
         fieldrva_table = (PFIELDRVA_TABLE) row_ptr;
 
@@ -2818,7 +2838,7 @@ void dotnet_parse_tilde_2(
 
       row_ptr = table_offset;
 
-      for (i = 0; i < num_rows; i++)
+      for (i = 0; i < rows_to_walk; i++)
       {
         if (!fits_in_pe(pe, row_ptr, row_size))
           break;
@@ -2951,7 +2971,7 @@ void dotnet_parse_tilde_2(
       row_ptr = table_offset;
 
       // First DWORD is the offset.
-      for (i = 0; i < num_rows; i++)
+      for (i = 0; i < rows_to_walk; i++)
       {
         if (!fits_in_pe(pe, row_ptr, row_size))
           break;
