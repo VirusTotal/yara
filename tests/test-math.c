@@ -303,6 +303,42 @@ int main(int argc, char** argv)
       }",
       "123ABCDEF123456987DE");
 
+  // Bytes above 0x7F in strings must be treated as unsigned, producing the same
+  // result as the functions that receive an offset and a size.
+  assert_true_rule(
+      "import \"math\" \
+      rule test { \
+        condition: \
+          math.mean(\"\\xFF\\x80\") == 191.5 \
+      }",
+      NULL);
+
+  assert_true_rule(
+      "import \"math\" \
+      rule test { \
+        condition: \
+          math.deviation(\"\\xFF\\x80\", 191.5) == 63.5 \
+      }",
+      NULL);
+
+  assert_true_rule_blob(
+      "import \"math\" \
+      rule test { \
+        condition: \
+          math.serial_correlation(\"\\x41\\x80\\xFF\\x10\") == \
+              math.serial_correlation(0, 4) \
+      }",
+      "\x41\x80\xFF\x10");
+
+  assert_true_rule_blob(
+      "import \"math\" \
+      rule test { \
+        condition: \
+          math.monte_carlo_pi(\"\\x10\\x7F\\x80\\xFF\\x41\\xC3\\x10\\x20\\x90\\x05\\xEE\\x33\") == \
+              math.monte_carlo_pi(0, 12) \
+      }",
+      "\x10\x7F\x80\xFF\x41\xC3\x10\x20\x90\x05\xEE\x33");
+
   assert_true_rule(
       "import \"math\" \
       rule test { \
