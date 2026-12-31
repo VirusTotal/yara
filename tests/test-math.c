@@ -303,6 +303,30 @@ int main(int argc, char** argv)
       }",
       "123ABCDEF123456987DE");
 
+  // serial_correlation and monte_carlo_pi must give the same result when the
+  // requested range spans multiple contiguous memory blocks.
+  matches_blob_uses_default_iterator = 0;
+  yr_test_mem_block_size = 4;
+
+  assert_true_rule_blob(
+      "import \"math\" \
+      rule test { \
+        condition: \
+          math.serial_correlation(1, 6) == -0.5 \
+      }",
+      "XABCABC");
+
+  assert_true_rule_blob(
+      "import \"math\" \
+      rule test { \
+        condition: \
+          math.monte_carlo_pi(3, 15) < 0.3 \
+      }",
+      "123ABCDEF123456987DE");
+
+  yr_test_mem_block_size = 0;
+  matches_blob_uses_default_iterator = 1;
+
   assert_true_rule(
       "import \"math\" \
       rule test { \

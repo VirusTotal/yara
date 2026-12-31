@@ -362,7 +362,8 @@ define_function(data_serial_correlation)
       for (i = 0; i < data_len; i++)
       {
         sccun = (double) *(block_data + data_offset + i);
-        if (i == 0)
+        // Remember the first byte of the whole range, not of each block.
+        if (i == 0 && !past_first_block)
         {
           sccfirst = sccun;
         }
@@ -448,6 +449,11 @@ define_function(data_monte_carlo_pi)
   int mcount = 0;
   int inmont = 0;
 
+  // The six-byte sample being filled. It lives outside the block loop because
+  // a sample can start in one memory block and end in the next one.
+  unsigned int monte[6];
+  size_t monte_len = 0;
+
   double INCIRC = pow(pow(256.0, 3.0) - 1, 2.0);
   double mpi = 0;
 
@@ -470,8 +476,6 @@ define_function(data_monte_carlo_pi)
   {
     if (offset >= block->base && offset < block->base + block->size)
     {
-      unsigned int monte[6];
-
       size_t data_offset = (size_t) (offset - block->base);
       size_t data_len = (size_t) yr_min(
           length, (size_t) (block->size - data_offset));
@@ -486,14 +490,15 @@ define_function(data_monte_carlo_pi)
 
       for (i = 0; i < data_len; i++)
       {
-        monte[i % 6] = (unsigned int) *(block_data + data_offset + i);
+        monte[monte_len++] = (unsigned int) *(block_data + data_offset + i);
 
-        if (i % 6 == 5)
+        if (monte_len == 6)
         {
           double mx = 0;
           double my = 0;
           int j;
 
+          monte_len = 0;
           mcount++;
 
           for (j = 0; j < 3; j++)
