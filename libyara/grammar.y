@@ -983,6 +983,7 @@ identifier
                   NULL);
 
             $$.type = EXPRESSION_TYPE_OBJECT;
+            $$.read_int_opcode = 0;
             $$.value.object = object;
             $$.identifier.ptr = NULL;
             $$.identifier.ref = ref;
@@ -1006,6 +1007,7 @@ identifier
               yr_arena_ptr_to_ref(compiler->arena, rule->identifier, &$$.identifier.ref);
 
               $$.type = EXPRESSION_TYPE_BOOLEAN;
+              $$.read_int_opcode = 0;
               $$.value.integer = YR_UNDEFINED;
               $$.identifier.ptr = NULL;
               $$.required_strings.count = 0;
@@ -1048,6 +1050,7 @@ identifier
                   NULL);
 
             $$.type = EXPRESSION_TYPE_OBJECT;
+            $$.read_int_opcode = 0;
             $$.value.object = field;
             $$.identifier.ref = ref;
             $$.identifier.ptr = NULL;
@@ -1094,6 +1097,7 @@ identifier
           array = object_as_array($1.value.object);
 
           $$.type = EXPRESSION_TYPE_OBJECT;
+          $$.read_int_opcode = 0;
           $$.value.object = array->prototype_item;
           $$.identifier.ptr = array->identifier;
           $$.identifier.ref = YR_ARENA_NULL_REF;
@@ -1116,6 +1120,7 @@ identifier
           dict = object_as_dictionary($1.value.object);
 
           $$.type = EXPRESSION_TYPE_OBJECT;
+          $$.read_int_opcode = 0;
           $$.value.object = dict->prototype_item;
           $$.identifier.ptr = dict->identifier;
           $$.identifier.ref = YR_ARENA_NULL_REF;
@@ -1156,6 +1161,7 @@ identifier
                 NULL);
 
           $$.type = EXPRESSION_TYPE_OBJECT;
+          $$.read_int_opcode = 0;
           $$.value.object = function->return_obj;
           $$.identifier.ref = ref;
           $$.identifier.ptr = NULL;
@@ -1319,6 +1325,7 @@ regexp
         fail_if_error(result);
 
         $$.type = EXPRESSION_TYPE_REGEXP;
+        $$.read_int_opcode = 0;
       }
     ;
 
@@ -2092,6 +2099,7 @@ for_iteration
 
         // Simulate that we have 1 variable with string loops
         compiler->loop[compiler->loop_index].vars_count = 1;
+        compiler->loop[compiler->loop_index].vars[0].read_int_opcode = 0;
 
         // Set where we can find our string in case $ is in
         // the body of the loop
@@ -2121,7 +2129,9 @@ for_variables
 
         fail_if_error(result);
 
-        loop_ctx->vars[loop_ctx->vars_count++].identifier.ptr = $1;
+        loop_ctx->vars[loop_ctx->vars_count].read_int_opcode = 0;
+        loop_ctx->vars[loop_ctx->vars_count].identifier.ptr = $1;
+        loop_ctx->vars_count++;
 
         assert(loop_ctx->vars_count <= YR_MAX_LOOP_VARS);
       }
@@ -2148,7 +2158,9 @@ for_variables
 
         fail_if_error(result);
 
-        loop_ctx->vars[loop_ctx->vars_count++].identifier.ptr = $3;
+        loop_ctx->vars[loop_ctx->vars_count].read_int_opcode = 0;
+        loop_ctx->vars[loop_ctx->vars_count].identifier.ptr = $3;
+        loop_ctx->vars_count++;
       }
     ;
 
@@ -2612,6 +2624,7 @@ primary_expression
             yyscanner, OP_FILESIZE, NULL));
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = YR_UNDEFINED;
       }
     | _ENTRYPOINT_
@@ -2624,6 +2637,7 @@ primary_expression
             yyscanner, OP_ENTRYPOINT, NULL));
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = YR_UNDEFINED;
       }
     | _INTEGER_FUNCTION_ '(' primary_expression ')'
@@ -2638,6 +2652,7 @@ primary_expression
             yyscanner, (uint8_t) (OP_READ_INT + $1), NULL));
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = OP_READ_INT + $1;
         $$.value.integer = YR_UNDEFINED;
       }
     | _NUMBER_
@@ -2645,6 +2660,7 @@ primary_expression
         fail_if_error(yr_parser_emit_push_const(yyscanner, $1));
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = $1;
       }
     | _DOUBLE_
@@ -2653,6 +2669,7 @@ primary_expression
             yyscanner, OP_PUSH, $1, NULL, NULL));
 
         $$.type = EXPRESSION_TYPE_FLOAT;
+        $$.read_int_opcode = 0;
       }
     | _TEXT_STRING_
       {
@@ -2677,6 +2694,7 @@ primary_expression
         fail_if_error(result);
 
         $$.type = EXPRESSION_TYPE_STRING;
+        $$.read_int_opcode = 0;
         $$.value.sized_string_ref = ref;
       }
     | _STRING_COUNT_ _IN_ range
@@ -2689,6 +2707,7 @@ primary_expression
         fail_if_error(result);
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = YR_UNDEFINED;
       }
     | _STRING_COUNT_
@@ -2701,6 +2720,7 @@ primary_expression
         fail_if_error(result);
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = YR_UNDEFINED;
       }
     | _STRING_OFFSET_ '[' primary_expression ']'
@@ -2713,6 +2733,7 @@ primary_expression
         fail_if_error(result);
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = YR_UNDEFINED;
       }
     | _STRING_OFFSET_
@@ -2728,6 +2749,7 @@ primary_expression
         fail_if_error(result);
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = YR_UNDEFINED;
       }
     | _STRING_LENGTH_ '[' primary_expression ']'
@@ -2740,6 +2762,7 @@ primary_expression
         fail_if_error(result);
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = YR_UNDEFINED;
       }
     | _STRING_LENGTH_
@@ -2755,6 +2778,7 @@ primary_expression
         fail_if_error(result);
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = YR_UNDEFINED;
       }
     | identifier
@@ -2770,13 +2794,16 @@ primary_expression
           {
             case OBJECT_TYPE_INTEGER:
               $$.type = EXPRESSION_TYPE_INTEGER;
+              $$.read_int_opcode = 0;
               $$.value.integer = $1.value.object->value.i;
               break;
             case OBJECT_TYPE_FLOAT:
               $$.type = EXPRESSION_TYPE_FLOAT;
+              $$.read_int_opcode = 0;
               break;
             case OBJECT_TYPE_STRING:
               $$.type = EXPRESSION_TYPE_STRING;
+              $$.read_int_opcode = 0;
               $$.value.sized_string_ref = YR_ARENA_NULL_REF;
               break;
             default:
@@ -2809,6 +2836,7 @@ primary_expression
         if ($2.type == EXPRESSION_TYPE_INTEGER)
         {
           $$.type = EXPRESSION_TYPE_INTEGER;
+          $$.read_int_opcode = 0;
           $$.value.integer = ($2.value.integer == YR_UNDEFINED) ?
               YR_UNDEFINED : (int64_t) (0 - (uint64_t) $2.value.integer);
           result = yr_parser_emit(yyscanner, OP_INT_MINUS, NULL);
@@ -2816,6 +2844,7 @@ primary_expression
         else if ($2.type == EXPRESSION_TYPE_FLOAT)
         {
           $$.type = EXPRESSION_TYPE_FLOAT;
+          $$.read_int_opcode = 0;
           result = yr_parser_emit(yyscanner, OP_DBL_MINUS, NULL);
         }
 
@@ -2847,11 +2876,13 @@ primary_expression
           {
             $$.value.integer = OPERATION(+, i1, i2);
             $$.type = EXPRESSION_TYPE_INTEGER;
+            $$.read_int_opcode = 0;
           }
         }
         else
         {
           $$.type = EXPRESSION_TYPE_FLOAT;
+          $$.read_int_opcode = 0;
         }
 
         fail_if_error(result);
@@ -2882,11 +2913,13 @@ primary_expression
           {
             $$.value.integer = OPERATION(-, i1, i2);
             $$.type = EXPRESSION_TYPE_INTEGER;
+            $$.read_int_opcode = 0;
           }
         }
         else
         {
           $$.type = EXPRESSION_TYPE_FLOAT;
+          $$.read_int_opcode = 0;
         }
 
         fail_if_error(result);
@@ -2917,11 +2950,13 @@ primary_expression
           {
             $$.value.integer = OPERATION(*, i1, i2);
             $$.type = EXPRESSION_TYPE_INTEGER;
+            $$.read_int_opcode = 0;
           }
         }
         else
         {
           $$.type = EXPRESSION_TYPE_FLOAT;
+          $$.read_int_opcode = 0;
         }
 
         fail_if_error(result);
@@ -2952,11 +2987,13 @@ primary_expression
           {
             $$.value.integer = OPERATION(/, i1, i2);
             $$.type = EXPRESSION_TYPE_INTEGER;
+            $$.read_int_opcode = 0;
           }
         }
         else
         {
           $$.type = EXPRESSION_TYPE_FLOAT;
+          $$.read_int_opcode = 0;
         }
 
         fail_if_error(result);
@@ -2972,6 +3009,7 @@ primary_expression
         {
           $$.value.integer = OPERATION(%, $1.value.integer, $3.value.integer);
           $$.type = EXPRESSION_TYPE_INTEGER;
+          $$.read_int_opcode = 0;
         }
         else
         {
@@ -2986,6 +3024,7 @@ primary_expression
         fail_if_error(yr_parser_emit(yyscanner, OP_BITWISE_XOR, NULL));
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = OPERATION(^, $1.value.integer, $3.value.integer);
       }
     | primary_expression '&' primary_expression
@@ -2996,6 +3035,7 @@ primary_expression
         fail_if_error(yr_parser_emit(yyscanner, OP_BITWISE_AND, NULL));
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = OPERATION(&, $1.value.integer, $3.value.integer);
       }
     | primary_expression '|' primary_expression
@@ -3006,6 +3046,7 @@ primary_expression
         fail_if_error(yr_parser_emit(yyscanner, OP_BITWISE_OR, NULL));
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = OPERATION(|, $1.value.integer, $3.value.integer);
       }
     | '~' primary_expression
@@ -3015,6 +3056,7 @@ primary_expression
         fail_if_error(yr_parser_emit(yyscanner, OP_BITWISE_NOT, NULL));
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
         $$.value.integer = ($2.value.integer == YR_UNDEFINED) ?
             YR_UNDEFINED : ~($2.value.integer);
       }
@@ -3035,6 +3077,7 @@ primary_expression
           $$.value.integer = OPERATION(<<, $1.value.integer, $3.value.integer);
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
 
         fail_if_error(result);
       }
@@ -3055,6 +3098,7 @@ primary_expression
           $$.value.integer = OPERATION(<<, $1.value.integer, $3.value.integer);
 
         $$.type = EXPRESSION_TYPE_INTEGER;
+        $$.read_int_opcode = 0;
 
         fail_if_error(result);
       }

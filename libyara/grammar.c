@@ -949,17 +949,17 @@ static const yytype_int16 yyrline[] =
      584,   598,   612,   626,   644,   645,   651,   650,   667,   666,
      687,   686,   711,   717,   777,   778,   779,   780,   781,   782,
      788,   809,   840,   845,   862,   867,   887,   888,   902,   903,
-     904,   905,   906,   910,   911,   925,   929,  1025,  1073,  1134,
-    1179,  1180,  1184,  1219,  1272,  1327,  1358,  1365,  1372,  1385,
-    1396,  1407,  1418,  1429,  1440,  1451,  1462,  1477,  1493,  1505,
-    1580,  1618,  1522,  1747,  1771,  1783,  1813,  1832,  1859,  1912,
-    1919,  1926,  1925,  1972,  1971,  2022,  2030,  2038,  2046,  2054,
-    2062,  2070,  2074,  2082,  2083,  2108,  2128,  2156,  2230,  2262,
-    2280,  2291,  2334,  2350,  2370,  2381,  2380,  2389,  2403,  2404,
-    2419,  2429,  2444,  2443,  2456,  2457,  2462,  2495,  2520,  2576,
-    2583,  2589,  2595,  2605,  2609,  2617,  2629,  2643,  2650,  2657,
-    2682,  2694,  2706,  2718,  2733,  2745,  2760,  2803,  2824,  2859,
-    2894,  2929,  2964,  2981,  2991,  3001,  3011,  3021,  3041,  3061
+     904,   905,   906,   910,   911,   925,   929,  1027,  1076,  1139,
+    1185,  1186,  1190,  1225,  1278,  1334,  1365,  1372,  1379,  1392,
+    1403,  1414,  1425,  1436,  1447,  1458,  1469,  1484,  1500,  1512,
+    1587,  1625,  1529,  1754,  1778,  1790,  1820,  1839,  1866,  1919,
+    1926,  1933,  1932,  1979,  1978,  2029,  2037,  2045,  2053,  2061,
+    2069,  2077,  2081,  2089,  2090,  2116,  2138,  2168,  2242,  2274,
+    2292,  2303,  2346,  2362,  2382,  2393,  2392,  2401,  2415,  2416,
+    2431,  2441,  2456,  2455,  2468,  2469,  2474,  2507,  2532,  2588,
+    2595,  2601,  2607,  2617,  2621,  2630,  2643,  2658,  2666,  2674,
+    2700,  2713,  2726,  2739,  2755,  2768,  2784,  2830,  2853,  2890,
+    2927,  2964,  3001,  3019,  3030,  3041,  3052,  3063,  3084,  3105
 };
 #endif
 
@@ -2942,6 +2942,7 @@ yyreduce:
                   NULL);
 
             (yyval.expression).type = EXPRESSION_TYPE_OBJECT;
+            (yyval.expression).read_int_opcode = 0;
             (yyval.expression).value.object = object;
             (yyval.expression).identifier.ptr = NULL;
             (yyval.expression).identifier.ref = ref;
@@ -2965,6 +2966,7 @@ yyreduce:
               yr_arena_ptr_to_ref(compiler->arena, rule->identifier, &(yyval.expression).identifier.ref);
 
               (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
+              (yyval.expression).read_int_opcode = 0;
               (yyval.expression).value.integer = YR_UNDEFINED;
               (yyval.expression).identifier.ptr = NULL;
               (yyval.expression).required_strings.count = 0;
@@ -2981,11 +2983,11 @@ yyreduce:
 
         fail_if_error(result);
       }
-#line 2985 "libyara/grammar.c"
+#line 2987 "libyara/grammar.c"
     break;
 
   case 67: /* identifier: identifier '.' "identifier"  */
-#line 1026 "libyara/grammar.y"
+#line 1028 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
         YR_OBJECT* field = NULL;
@@ -3011,6 +3013,7 @@ yyreduce:
                   NULL);
 
             (yyval.expression).type = EXPRESSION_TYPE_OBJECT;
+            (yyval.expression).read_int_opcode = 0;
             (yyval.expression).value.object = field;
             (yyval.expression).identifier.ref = ref;
             (yyval.expression).identifier.ptr = NULL;
@@ -3033,11 +3036,11 @@ yyreduce:
 
         fail_if_error(result);
       }
-#line 3037 "libyara/grammar.c"
+#line 3040 "libyara/grammar.c"
     break;
 
   case 68: /* identifier: identifier '[' primary_expression ']'  */
-#line 1074 "libyara/grammar.y"
+#line 1077 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
         YR_OBJECT_ARRAY* array;
@@ -3061,6 +3064,7 @@ yyreduce:
           array = object_as_array((yyvsp[-3].expression).value.object);
 
           (yyval.expression).type = EXPRESSION_TYPE_OBJECT;
+          (yyval.expression).read_int_opcode = 0;
           (yyval.expression).value.object = array->prototype_item;
           (yyval.expression).identifier.ptr = array->identifier;
           (yyval.expression).identifier.ref = YR_ARENA_NULL_REF;
@@ -3083,6 +3087,7 @@ yyreduce:
           dict = object_as_dictionary((yyvsp[-3].expression).value.object);
 
           (yyval.expression).type = EXPRESSION_TYPE_OBJECT;
+          (yyval.expression).read_int_opcode = 0;
           (yyval.expression).value.object = dict->prototype_item;
           (yyval.expression).identifier.ptr = dict->identifier;
           (yyval.expression).identifier.ref = YR_ARENA_NULL_REF;
@@ -3097,11 +3102,11 @@ yyreduce:
 
         fail_if_error(result);
       }
-#line 3101 "libyara/grammar.c"
+#line 3106 "libyara/grammar.c"
     break;
 
   case 69: /* identifier: identifier '(' arguments ')'  */
-#line 1135 "libyara/grammar.y"
+#line 1140 "libyara/grammar.y"
       {
         YR_ARENA_REF ref = YR_ARENA_NULL_REF;
         int result = ERROR_SUCCESS;
@@ -3126,6 +3131,7 @@ yyreduce:
                 NULL);
 
           (yyval.expression).type = EXPRESSION_TYPE_OBJECT;
+          (yyval.expression).read_int_opcode = 0;
           (yyval.expression).value.object = function->return_obj;
           (yyval.expression).identifier.ref = ref;
           (yyval.expression).identifier.ptr = NULL;
@@ -3142,23 +3148,23 @@ yyreduce:
 
         fail_if_error(result);
       }
-#line 3146 "libyara/grammar.c"
-    break;
-
-  case 70: /* arguments: %empty  */
-#line 1179 "libyara/grammar.y"
-                      { (yyval.c_string) = yr_strdup(""); }
 #line 3152 "libyara/grammar.c"
     break;
 
-  case 71: /* arguments: arguments_list  */
-#line 1180 "libyara/grammar.y"
-                      { (yyval.c_string) = (yyvsp[0].c_string); }
+  case 70: /* arguments: %empty  */
+#line 1185 "libyara/grammar.y"
+                      { (yyval.c_string) = yr_strdup(""); }
 #line 3158 "libyara/grammar.c"
     break;
 
+  case 71: /* arguments: arguments_list  */
+#line 1186 "libyara/grammar.y"
+                      { (yyval.c_string) = (yyvsp[0].c_string); }
+#line 3164 "libyara/grammar.c"
+    break;
+
   case 72: /* arguments_list: expression  */
-#line 1185 "libyara/grammar.y"
+#line 1191 "libyara/grammar.y"
       {
         (yyval.c_string) = (char*) yr_malloc(YR_MAX_FUNCTION_ARGS + 1);
 
@@ -3193,11 +3199,11 @@ yyreduce:
             assert(compiler->last_error != ERROR_SUCCESS);
         }
       }
-#line 3197 "libyara/grammar.c"
+#line 3203 "libyara/grammar.c"
     break;
 
   case 73: /* arguments_list: arguments_list ',' expression  */
-#line 1220 "libyara/grammar.y"
+#line 1226 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -3246,11 +3252,11 @@ yyreduce:
 
         (yyval.c_string) = (yyvsp[-2].c_string);
       }
-#line 3250 "libyara/grammar.c"
+#line 3256 "libyara/grammar.c"
     break;
 
   case 74: /* regexp: "regular expression"  */
-#line 1273 "libyara/grammar.y"
+#line 1279 "libyara/grammar.y"
       {
         YR_ARENA_REF re_ref;
         RE_ERROR error;
@@ -3300,12 +3306,13 @@ yyreduce:
         fail_if_error(result);
 
         (yyval.expression).type = EXPRESSION_TYPE_REGEXP;
+        (yyval.expression).read_int_opcode = 0;
       }
-#line 3305 "libyara/grammar.c"
+#line 3312 "libyara/grammar.c"
     break;
 
   case 75: /* boolean_expression: expression  */
-#line 1328 "libyara/grammar.y"
+#line 1335 "libyara/grammar.y"
       {
         if ((yyvsp[0].expression).type == EXPRESSION_TYPE_STRING)
         {
@@ -3333,33 +3340,33 @@ yyreduce:
 
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
       }
-#line 3337 "libyara/grammar.c"
+#line 3344 "libyara/grammar.c"
     break;
 
   case 76: /* expression: "<true>"  */
-#line 1359 "libyara/grammar.y"
+#line 1366 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_emit_push_const(yyscanner, 1));
 
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3348 "libyara/grammar.c"
+#line 3355 "libyara/grammar.c"
     break;
 
   case 77: /* expression: "<false>"  */
-#line 1366 "libyara/grammar.y"
+#line 1373 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_emit_push_const(yyscanner, 0));
 
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3359 "libyara/grammar.c"
+#line 3366 "libyara/grammar.c"
     break;
 
   case 78: /* expression: primary_expression "<matches>" regexp  */
-#line 1373 "libyara/grammar.y"
+#line 1380 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_STRING, "matches");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_REGEXP, "matches");
@@ -3372,11 +3379,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3376 "libyara/grammar.c"
+#line 3383 "libyara/grammar.c"
     break;
 
   case 79: /* expression: primary_expression "<contains>" primary_expression  */
-#line 1386 "libyara/grammar.y"
+#line 1393 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_STRING, "contains");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_STRING, "contains");
@@ -3387,11 +3394,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3391 "libyara/grammar.c"
+#line 3398 "libyara/grammar.c"
     break;
 
   case 80: /* expression: primary_expression "<icontains>" primary_expression  */
-#line 1397 "libyara/grammar.y"
+#line 1404 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_STRING, "icontains");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_STRING, "icontains");
@@ -3402,11 +3409,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3406 "libyara/grammar.c"
+#line 3413 "libyara/grammar.c"
     break;
 
   case 81: /* expression: primary_expression "<startswith>" primary_expression  */
-#line 1408 "libyara/grammar.y"
+#line 1415 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_STRING, "startswith");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_STRING, "startswith");
@@ -3417,11 +3424,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3421 "libyara/grammar.c"
+#line 3428 "libyara/grammar.c"
     break;
 
   case 82: /* expression: primary_expression "<istartswith>" primary_expression  */
-#line 1419 "libyara/grammar.y"
+#line 1426 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_STRING, "istartswith");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_STRING, "istartswith");
@@ -3432,11 +3439,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3436 "libyara/grammar.c"
+#line 3443 "libyara/grammar.c"
     break;
 
   case 83: /* expression: primary_expression "<endswith>" primary_expression  */
-#line 1430 "libyara/grammar.y"
+#line 1437 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_STRING, "endswith");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_STRING, "endswith");
@@ -3447,11 +3454,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3451 "libyara/grammar.c"
+#line 3458 "libyara/grammar.c"
     break;
 
   case 84: /* expression: primary_expression "<iendswith>" primary_expression  */
-#line 1441 "libyara/grammar.y"
+#line 1448 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_STRING, "iendswith");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_STRING, "iendswith");
@@ -3462,11 +3469,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3466 "libyara/grammar.c"
+#line 3473 "libyara/grammar.c"
     break;
 
   case 85: /* expression: primary_expression "<iequals>" primary_expression  */
-#line 1452 "libyara/grammar.y"
+#line 1459 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_STRING, "iequals");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_STRING, "iequals");
@@ -3477,11 +3484,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3481 "libyara/grammar.c"
+#line 3488 "libyara/grammar.c"
     break;
 
   case 86: /* expression: "string identifier"  */
-#line 1463 "libyara/grammar.y"
+#line 1470 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_string_identifier(
             yyscanner,
@@ -3496,11 +3503,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 1;
       }
-#line 3500 "libyara/grammar.c"
+#line 3507 "libyara/grammar.c"
     break;
 
   case 87: /* expression: "string identifier" "<at>" primary_expression  */
-#line 1478 "libyara/grammar.y"
+#line 1485 "libyara/grammar.y"
       {
         int result;
 
@@ -3516,11 +3523,11 @@ yyreduce:
         (yyval.expression).required_strings.count = 1;
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
       }
-#line 3520 "libyara/grammar.c"
+#line 3527 "libyara/grammar.c"
     break;
 
   case 88: /* expression: "string identifier" "<in>" range  */
-#line 1494 "libyara/grammar.y"
+#line 1501 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_string_identifier(
             yyscanner, (yyvsp[-2].c_string), OP_FOUND_IN, YR_UNDEFINED);
@@ -3532,11 +3539,11 @@ yyreduce:
         (yyval.expression).required_strings.count = 1;
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
       }
-#line 3536 "libyara/grammar.c"
+#line 3543 "libyara/grammar.c"
     break;
 
   case 89: /* expression: "<for>" for_expression error  */
-#line 1506 "libyara/grammar.y"
+#line 1513 "libyara/grammar.y"
       {
         // Free all the loop variable identifiers, including the variables for
         // the current loop (represented by loop_index), and set loop_index to
@@ -3553,11 +3560,11 @@ yyreduce:
         compiler->loop_index = -1;
         YYERROR;
       }
-#line 3557 "libyara/grammar.c"
+#line 3564 "libyara/grammar.c"
     break;
 
   case 90: /* $@6: %empty  */
-#line 1580 "libyara/grammar.y"
+#line 1587 "libyara/grammar.y"
       {
         // var_frame is used for accessing local variables used in this loop.
         // All local variables are accessed using var_frame as a reference,
@@ -3595,11 +3602,11 @@ yyreduce:
         fail_if_error(yr_parser_emit_with_arg(
             yyscanner, OP_POP_M, var_frame + 2, NULL, NULL));
       }
-#line 3599 "libyara/grammar.c"
+#line 3606 "libyara/grammar.c"
     break;
 
   case 91: /* $@7: %empty  */
-#line 1618 "libyara/grammar.y"
+#line 1625 "libyara/grammar.y"
       {
         YR_LOOP_CONTEXT* loop_ctx = &compiler->loop[compiler->loop_index];
         YR_FIXUP* fixup;
@@ -3648,11 +3655,11 @@ yyreduce:
 
         loop_ctx->start_ref = loop_start_ref;
       }
-#line 3652 "libyara/grammar.c"
+#line 3659 "libyara/grammar.c"
     break;
 
   case 92: /* expression: "<for>" for_expression $@6 for_iteration ':' $@7 '(' boolean_expression ')'  */
-#line 1667 "libyara/grammar.y"
+#line 1674 "libyara/grammar.y"
       {
         int32_t jmp_offset;
         YR_FIXUP* fixup;
@@ -3733,11 +3740,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3737 "libyara/grammar.c"
+#line 3744 "libyara/grammar.c"
     break;
 
   case 93: /* expression: for_expression "<of>" string_set  */
-#line 1748 "libyara/grammar.y"
+#line 1755 "libyara/grammar.y"
       {
         if ((yyvsp[-2].expression).type == EXPRESSION_TYPE_INTEGER && (yyvsp[-2].expression).value.integer > (yyvsp[0].string_set).count)
         {
@@ -3761,11 +3768,11 @@ yyreduce:
         yr_string_set_destroy((yyvsp[0].string_set));
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
       }
-#line 3765 "libyara/grammar.c"
+#line 3772 "libyara/grammar.c"
     break;
 
   case 94: /* expression: for_expression "<of>" rule_set  */
-#line 1772 "libyara/grammar.y"
+#line 1779 "libyara/grammar.y"
       {
         if ((yyvsp[-2].expression).type == EXPRESSION_TYPE_INTEGER && (yyvsp[-2].expression).value.integer > (yyvsp[0].integer))
         {
@@ -3777,11 +3784,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3781 "libyara/grammar.c"
+#line 3788 "libyara/grammar.c"
     break;
 
   case 95: /* expression: primary_expression '%' "<of>" string_set  */
-#line 1784 "libyara/grammar.y"
+#line 1791 "libyara/grammar.y"
       {
         check_type_with_cleanup((yyvsp[-3].expression), EXPRESSION_TYPE_INTEGER, "%", yr_string_set_destroy((yyvsp[0].string_set)));
 
@@ -3811,11 +3818,11 @@ yyreduce:
         yr_string_set_destroy((yyvsp[0].string_set));
         yr_parser_emit_with_arg(yyscanner, OP_OF_PERCENT, OF_STRING_SET, NULL, NULL);
       }
-#line 3815 "libyara/grammar.c"
+#line 3822 "libyara/grammar.c"
     break;
 
   case 96: /* expression: primary_expression '%' "<of>" rule_set  */
-#line 1814 "libyara/grammar.y"
+#line 1821 "libyara/grammar.y"
       {
         check_type((yyvsp[-3].expression), EXPRESSION_TYPE_INTEGER, "%");
 
@@ -3834,11 +3841,11 @@ yyreduce:
 
         yr_parser_emit_with_arg(yyscanner, OP_OF_PERCENT, OF_RULE_SET, NULL, NULL);
       }
-#line 3838 "libyara/grammar.c"
+#line 3845 "libyara/grammar.c"
     break;
 
   case 97: /* expression: for_expression "<of>" string_set "<in>" range  */
-#line 1833 "libyara/grammar.y"
+#line 1840 "libyara/grammar.y"
       {
         if ((yyvsp[-4].expression).type == EXPRESSION_TYPE_INTEGER && (yyvsp[-4].expression).value.integer > (yyvsp[-2].string_set).count)
         {
@@ -3865,11 +3872,11 @@ yyreduce:
         yr_string_set_destroy((yyvsp[-2].string_set));
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
       }
-#line 3869 "libyara/grammar.c"
+#line 3876 "libyara/grammar.c"
     break;
 
   case 98: /* expression: for_expression "<of>" string_set "<at>" primary_expression  */
-#line 1860 "libyara/grammar.y"
+#line 1867 "libyara/grammar.y"
       {
         if ((yyvsp[0].expression).type != EXPRESSION_TYPE_INTEGER)
         {
@@ -3922,32 +3929,32 @@ yyreduce:
         yr_string_set_destroy((yyvsp[-2].string_set));
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
       }
-#line 3926 "libyara/grammar.c"
+#line 3933 "libyara/grammar.c"
     break;
 
   case 99: /* expression: "<not>" boolean_expression  */
-#line 1913 "libyara/grammar.y"
+#line 1920 "libyara/grammar.y"
       {
         yr_parser_emit(yyscanner, OP_NOT, NULL);
 
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3937 "libyara/grammar.c"
+#line 3944 "libyara/grammar.c"
     break;
 
   case 100: /* expression: "<defined>" boolean_expression  */
-#line 1920 "libyara/grammar.y"
+#line 1927 "libyara/grammar.y"
       {
         yr_parser_emit(yyscanner, OP_DEFINED, NULL);
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 3947 "libyara/grammar.c"
+#line 3954 "libyara/grammar.c"
     break;
 
   case 101: /* $@8: %empty  */
-#line 1926 "libyara/grammar.y"
+#line 1933 "libyara/grammar.y"
       {
         YR_FIXUP* fixup;
         YR_ARENA_REF jmp_offset_ref;
@@ -3969,11 +3976,11 @@ yyreduce:
         fixup->next = compiler->fixup_stack_head;
         compiler->fixup_stack_head = fixup;
       }
-#line 3973 "libyara/grammar.c"
+#line 3980 "libyara/grammar.c"
     break;
 
   case 102: /* expression: boolean_expression "<and>" $@8 boolean_expression  */
-#line 1948 "libyara/grammar.y"
+#line 1955 "libyara/grammar.y"
       {
         YR_FIXUP* fixup;
 
@@ -3997,11 +4004,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = (yyvsp[0].expression).required_strings.count + (yyvsp[-3].expression).required_strings.count;
       }
-#line 4001 "libyara/grammar.c"
+#line 4008 "libyara/grammar.c"
     break;
 
   case 103: /* $@9: %empty  */
-#line 1972 "libyara/grammar.y"
+#line 1979 "libyara/grammar.y"
       {
         YR_FIXUP* fixup;
         YR_ARENA_REF jmp_offset_ref;
@@ -4022,11 +4029,11 @@ yyreduce:
         fixup->next = compiler->fixup_stack_head;
         compiler->fixup_stack_head = fixup;
       }
-#line 4026 "libyara/grammar.c"
+#line 4033 "libyara/grammar.c"
     break;
 
   case 104: /* expression: boolean_expression "<or>" $@9 boolean_expression  */
-#line 1993 "libyara/grammar.y"
+#line 2000 "libyara/grammar.y"
       {
         YR_FIXUP* fixup;
 
@@ -4056,11 +4063,11 @@ yyreduce:
           (yyval.expression).required_strings.count = (yyvsp[-3].expression).required_strings.count;
         }
       }
-#line 4060 "libyara/grammar.c"
+#line 4067 "libyara/grammar.c"
     break;
 
   case 105: /* expression: primary_expression "<" primary_expression  */
-#line 2023 "libyara/grammar.y"
+#line 2030 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_reduce_operation(
             yyscanner, "<", (yyvsp[-2].expression), (yyvsp[0].expression)));
@@ -4068,11 +4075,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 4072 "libyara/grammar.c"
+#line 4079 "libyara/grammar.c"
     break;
 
   case 106: /* expression: primary_expression ">" primary_expression  */
-#line 2031 "libyara/grammar.y"
+#line 2038 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_reduce_operation(
             yyscanner, ">", (yyvsp[-2].expression), (yyvsp[0].expression)));
@@ -4080,11 +4087,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 4084 "libyara/grammar.c"
+#line 4091 "libyara/grammar.c"
     break;
 
   case 107: /* expression: primary_expression "<=" primary_expression  */
-#line 2039 "libyara/grammar.y"
+#line 2046 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_reduce_operation(
             yyscanner, "<=", (yyvsp[-2].expression), (yyvsp[0].expression)));
@@ -4092,11 +4099,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 4096 "libyara/grammar.c"
+#line 4103 "libyara/grammar.c"
     break;
 
   case 108: /* expression: primary_expression ">=" primary_expression  */
-#line 2047 "libyara/grammar.y"
+#line 2054 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_reduce_operation(
             yyscanner, ">=", (yyvsp[-2].expression), (yyvsp[0].expression)));
@@ -4104,11 +4111,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 4108 "libyara/grammar.c"
+#line 4115 "libyara/grammar.c"
     break;
 
   case 109: /* expression: primary_expression "==" primary_expression  */
-#line 2055 "libyara/grammar.y"
+#line 2062 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_reduce_operation(
             yyscanner, "==", (yyvsp[-2].expression), (yyvsp[0].expression)));
@@ -4116,11 +4123,11 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 4120 "libyara/grammar.c"
+#line 4127 "libyara/grammar.c"
     break;
 
   case 110: /* expression: primary_expression "!=" primary_expression  */
-#line 2063 "libyara/grammar.y"
+#line 2070 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_reduce_operation(
             yyscanner, "!=", (yyvsp[-2].expression), (yyvsp[0].expression)));
@@ -4128,33 +4135,33 @@ yyreduce:
         (yyval.expression).type = EXPRESSION_TYPE_BOOLEAN;
         (yyval.expression).required_strings.count = 0;
       }
-#line 4132 "libyara/grammar.c"
+#line 4139 "libyara/grammar.c"
     break;
 
   case 111: /* expression: primary_expression  */
-#line 2071 "libyara/grammar.y"
+#line 2078 "libyara/grammar.y"
       {
         (yyval.expression) = (yyvsp[0].expression);
       }
-#line 4140 "libyara/grammar.c"
+#line 4147 "libyara/grammar.c"
     break;
 
   case 112: /* expression: '(' expression ')'  */
-#line 2075 "libyara/grammar.y"
+#line 2082 "libyara/grammar.y"
       {
         (yyval.expression) = (yyvsp[-1].expression);
       }
-#line 4148 "libyara/grammar.c"
+#line 4155 "libyara/grammar.c"
     break;
 
   case 113: /* for_iteration: for_variables "<in>" iterator  */
-#line 2082 "libyara/grammar.y"
+#line 2089 "libyara/grammar.y"
                                   { (yyval.integer) = FOR_ITERATION_ITERATOR; }
-#line 4154 "libyara/grammar.c"
+#line 4161 "libyara/grammar.c"
     break;
 
   case 114: /* for_iteration: "<of>" string_iterator  */
-#line 2084 "libyara/grammar.y"
+#line 2091 "libyara/grammar.y"
       {
         int var_frame;
         int result = ERROR_SUCCESS;
@@ -4166,6 +4173,7 @@ yyreduce:
 
         // Simulate that we have 1 variable with string loops
         compiler->loop[compiler->loop_index].vars_count = 1;
+        compiler->loop[compiler->loop_index].vars[0].read_int_opcode = 0;
 
         // Set where we can find our string in case $ is in
         // the body of the loop
@@ -4175,11 +4183,11 @@ yyreduce:
 
         (yyval.integer) = FOR_ITERATION_STRING_SET;
       }
-#line 4179 "libyara/grammar.c"
+#line 4187 "libyara/grammar.c"
     break;
 
   case 115: /* for_variables: "identifier"  */
-#line 2109 "libyara/grammar.y"
+#line 2117 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -4195,15 +4203,17 @@ yyreduce:
 
         fail_if_error(result);
 
-        loop_ctx->vars[loop_ctx->vars_count++].identifier.ptr = (yyvsp[0].c_string);
+        loop_ctx->vars[loop_ctx->vars_count].read_int_opcode = 0;
+        loop_ctx->vars[loop_ctx->vars_count].identifier.ptr = (yyvsp[0].c_string);
+        loop_ctx->vars_count++;
 
         assert(loop_ctx->vars_count <= YR_MAX_LOOP_VARS);
       }
-#line 4203 "libyara/grammar.c"
+#line 4213 "libyara/grammar.c"
     break;
 
   case 116: /* for_variables: for_variables ',' "identifier"  */
-#line 2129 "libyara/grammar.y"
+#line 2139 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -4226,13 +4236,15 @@ yyreduce:
 
         fail_if_error(result);
 
-        loop_ctx->vars[loop_ctx->vars_count++].identifier.ptr = (yyvsp[0].c_string);
+        loop_ctx->vars[loop_ctx->vars_count].read_int_opcode = 0;
+        loop_ctx->vars[loop_ctx->vars_count].identifier.ptr = (yyvsp[0].c_string);
+        loop_ctx->vars_count++;
       }
-#line 4232 "libyara/grammar.c"
+#line 4244 "libyara/grammar.c"
     break;
 
   case 117: /* iterator: identifier  */
-#line 2157 "libyara/grammar.y"
+#line 2169 "libyara/grammar.y"
       {
         YR_LOOP_CONTEXT* loop_ctx = &compiler->loop[compiler->loop_index];
 
@@ -4306,11 +4318,11 @@ yyreduce:
 
         fail_if_error(result);
       }
-#line 4310 "libyara/grammar.c"
+#line 4322 "libyara/grammar.c"
     break;
 
   case 118: /* iterator: set  */
-#line 2231 "libyara/grammar.y"
+#line 2243 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -4338,11 +4350,11 @@ yyreduce:
 
         fail_if_error(result);
       }
-#line 4342 "libyara/grammar.c"
+#line 4354 "libyara/grammar.c"
     break;
 
   case 119: /* set: '(' enumeration ')'  */
-#line 2263 "libyara/grammar.y"
+#line 2275 "libyara/grammar.y"
       {
         // $2.count contains the number of items in the enumeration
         fail_if_error(yr_parser_emit_push_const(yyscanner, (yyvsp[-1].enumeration).count));
@@ -4360,22 +4372,22 @@ yyreduce:
 
         (yyval.enumeration).type = (yyvsp[-1].enumeration).type;
       }
-#line 4364 "libyara/grammar.c"
+#line 4376 "libyara/grammar.c"
     break;
 
   case 120: /* set: range  */
-#line 2281 "libyara/grammar.y"
+#line 2293 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_emit(
             yyscanner, OP_ITER_START_INT_RANGE, NULL));
 
         (yyval.enumeration).type = EXPRESSION_TYPE_INTEGER;
       }
-#line 4375 "libyara/grammar.c"
+#line 4387 "libyara/grammar.c"
     break;
 
   case 121: /* range: '(' primary_expression ".." primary_expression ')'  */
-#line 2292 "libyara/grammar.y"
+#line 2304 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -4414,11 +4426,11 @@ yyreduce:
 
         fail_if_error(result);
       }
-#line 4418 "libyara/grammar.c"
+#line 4430 "libyara/grammar.c"
     break;
 
   case 122: /* enumeration: primary_expression  */
-#line 2335 "libyara/grammar.y"
+#line 2347 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -4434,11 +4446,11 @@ yyreduce:
         (yyval.enumeration).type = (yyvsp[0].expression).type;
         (yyval.enumeration).count = 1;
       }
-#line 4438 "libyara/grammar.c"
+#line 4450 "libyara/grammar.c"
     break;
 
   case 123: /* enumeration: enumeration ',' primary_expression  */
-#line 2351 "libyara/grammar.y"
+#line 2363 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -4454,39 +4466,39 @@ yyreduce:
         (yyval.enumeration).type = (yyvsp[-2].enumeration).type;
         (yyval.enumeration).count = (yyvsp[-2].enumeration).count + 1;
       }
-#line 4458 "libyara/grammar.c"
+#line 4470 "libyara/grammar.c"
     break;
 
   case 124: /* string_iterator: string_set  */
-#line 2371 "libyara/grammar.y"
+#line 2383 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_emit_push_const(yyscanner, (yyvsp[0].string_set).count));
         fail_if_error(yr_parser_emit(yyscanner, OP_ITER_START_STRING_SET,
             NULL));
         fail_if_error(yr_string_set_destroy((yyvsp[0].string_set)));
       }
-#line 4469 "libyara/grammar.c"
+#line 4481 "libyara/grammar.c"
     break;
 
   case 125: /* $@10: %empty  */
-#line 2381 "libyara/grammar.y"
+#line 2393 "libyara/grammar.y"
       {
         // Push end-of-list marker
         yr_parser_emit_push_const(yyscanner, YR_UNDEFINED);
       }
-#line 4478 "libyara/grammar.c"
+#line 4490 "libyara/grammar.c"
     break;
 
   case 126: /* string_set: '(' $@10 string_enumeration ')'  */
-#line 2386 "libyara/grammar.y"
+#line 2398 "libyara/grammar.y"
       {
         (yyval.string_set) = (yyvsp[-1].string_set);
       }
-#line 4486 "libyara/grammar.c"
+#line 4498 "libyara/grammar.c"
     break;
 
   case 127: /* string_set: "<them>"  */
-#line 2390 "libyara/grammar.y"
+#line 2402 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_emit_push_const(yyscanner, YR_UNDEFINED));
 
@@ -4496,17 +4508,17 @@ yyreduce:
 
         (yyval.string_set) = strings;
       }
-#line 4500 "libyara/grammar.c"
+#line 4512 "libyara/grammar.c"
     break;
 
   case 128: /* string_enumeration: string_enumeration_item  */
-#line 2403 "libyara/grammar.y"
+#line 2415 "libyara/grammar.y"
                               { (yyval.string_set) = (yyvsp[0].string_set); }
-#line 4506 "libyara/grammar.c"
+#line 4518 "libyara/grammar.c"
     break;
 
   case 129: /* string_enumeration: string_enumeration ',' string_enumeration_item  */
-#line 2405 "libyara/grammar.y"
+#line 2417 "libyara/grammar.y"
     {
       YR_STRING_SET_ELEMENT* tail = (yyvsp[-2].string_set).head;
       while (tail->next != NULL) {
@@ -4517,11 +4529,11 @@ yyreduce:
       (yyvsp[-2].string_set).count += (yyvsp[0].string_set).count;
       (yyval.string_set) = (yyvsp[-2].string_set);
     }
-#line 4521 "libyara/grammar.c"
+#line 4533 "libyara/grammar.c"
     break;
 
   case 130: /* string_enumeration_item: "string identifier"  */
-#line 2420 "libyara/grammar.y"
+#line 2432 "libyara/grammar.y"
       {
         YR_STRING_SET strings;
         int result = yr_parser_emit_pushes_for_strings(yyscanner, (yyvsp[0].c_string), &strings);
@@ -4531,11 +4543,11 @@ yyreduce:
 
         (yyval.string_set) = strings;
       }
-#line 4535 "libyara/grammar.c"
+#line 4547 "libyara/grammar.c"
     break;
 
   case 131: /* string_enumeration_item: "string identifier with wildcard"  */
-#line 2430 "libyara/grammar.y"
+#line 2442 "libyara/grammar.y"
       {
         YR_STRING_SET strings;
         int result = yr_parser_emit_pushes_for_strings(yyscanner, (yyvsp[0].c_string), &strings);
@@ -4545,40 +4557,40 @@ yyreduce:
 
         (yyval.string_set) = strings;
       }
-#line 4549 "libyara/grammar.c"
+#line 4561 "libyara/grammar.c"
     break;
 
   case 132: /* $@11: %empty  */
-#line 2444 "libyara/grammar.y"
+#line 2456 "libyara/grammar.y"
       {
         // Push end-of-list marker
         yr_parser_emit_push_const(yyscanner, YR_UNDEFINED);
       }
-#line 4558 "libyara/grammar.c"
+#line 4570 "libyara/grammar.c"
     break;
 
   case 133: /* rule_set: '(' $@11 rule_enumeration ')'  */
-#line 2449 "libyara/grammar.y"
+#line 2461 "libyara/grammar.y"
       {
         (yyval.integer) = (yyvsp[-1].integer);
       }
-#line 4566 "libyara/grammar.c"
-    break;
-
-  case 134: /* rule_enumeration: rule_enumeration_item  */
-#line 2456 "libyara/grammar.y"
-                            { (yyval.integer) = (yyvsp[0].integer); }
-#line 4572 "libyara/grammar.c"
-    break;
-
-  case 135: /* rule_enumeration: rule_enumeration ',' rule_enumeration_item  */
-#line 2457 "libyara/grammar.y"
-                                                 { (yyval.integer) = (yyvsp[-2].integer) + (yyvsp[0].integer); }
 #line 4578 "libyara/grammar.c"
     break;
 
+  case 134: /* rule_enumeration: rule_enumeration_item  */
+#line 2468 "libyara/grammar.y"
+                            { (yyval.integer) = (yyvsp[0].integer); }
+#line 4584 "libyara/grammar.c"
+    break;
+
+  case 135: /* rule_enumeration: rule_enumeration ',' rule_enumeration_item  */
+#line 2469 "libyara/grammar.y"
+                                                 { (yyval.integer) = (yyvsp[-2].integer) + (yyvsp[0].integer); }
+#line 4590 "libyara/grammar.c"
+    break;
+
   case 136: /* rule_enumeration_item: "identifier"  */
-#line 2463 "libyara/grammar.y"
+#line 2475 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -4611,11 +4623,11 @@ yyreduce:
 
         (yyval.integer) = 1;
       }
-#line 4615 "libyara/grammar.c"
+#line 4627 "libyara/grammar.c"
     break;
 
   case 137: /* rule_enumeration_item: "identifier" '*'  */
-#line 2496 "libyara/grammar.y"
+#line 2508 "libyara/grammar.y"
       {
         int count = 0;
         YR_NAMESPACE* ns = (YR_NAMESPACE*) yr_arena_get_ptr(
@@ -4636,11 +4648,11 @@ yyreduce:
 
         (yyval.integer) = count;
       }
-#line 4640 "libyara/grammar.c"
+#line 4652 "libyara/grammar.c"
     break;
 
   case 138: /* for_expression: primary_expression  */
-#line 2521 "libyara/grammar.y"
+#line 2533 "libyara/grammar.y"
       {
         if ((yyvsp[0].expression).type == EXPRESSION_TYPE_INTEGER && !IS_UNDEFINED((yyvsp[0].expression).value.integer))
         {
@@ -4696,69 +4708,70 @@ yyreduce:
 
         (yyval.expression).value.integer = (yyvsp[0].expression).value.integer;
       }
-#line 4700 "libyara/grammar.c"
+#line 4712 "libyara/grammar.c"
     break;
 
   case 139: /* for_expression: for_quantifier  */
-#line 2577 "libyara/grammar.y"
+#line 2589 "libyara/grammar.y"
       {
         (yyval.expression).value.integer = (yyvsp[0].expression).value.integer;
       }
-#line 4708 "libyara/grammar.c"
+#line 4720 "libyara/grammar.c"
     break;
 
   case 140: /* for_quantifier: "<all>"  */
-#line 2584 "libyara/grammar.y"
+#line 2596 "libyara/grammar.y"
       {
         yr_parser_emit_push_const(yyscanner, YR_UNDEFINED);
         (yyval.expression).type = EXPRESSION_TYPE_QUANTIFIER;
         (yyval.expression).value.integer = FOR_EXPRESSION_ALL;
      }
-#line 4718 "libyara/grammar.c"
+#line 4730 "libyara/grammar.c"
     break;
 
   case 141: /* for_quantifier: "<any>"  */
-#line 2590 "libyara/grammar.y"
+#line 2602 "libyara/grammar.y"
       {
         yr_parser_emit_push_const(yyscanner, 1);
         (yyval.expression).type = EXPRESSION_TYPE_QUANTIFIER;
         (yyval.expression).value.integer = FOR_EXPRESSION_ANY;
       }
-#line 4728 "libyara/grammar.c"
+#line 4740 "libyara/grammar.c"
     break;
 
   case 142: /* for_quantifier: "<none>"  */
-#line 2596 "libyara/grammar.y"
+#line 2608 "libyara/grammar.y"
       {
         yr_parser_emit_push_const(yyscanner, 0);
         (yyval.expression).type = EXPRESSION_TYPE_QUANTIFIER;
         (yyval.expression).value.integer = FOR_EXPRESSION_NONE;
       }
-#line 4738 "libyara/grammar.c"
+#line 4750 "libyara/grammar.c"
     break;
 
   case 143: /* primary_expression: '(' primary_expression ')'  */
-#line 2606 "libyara/grammar.y"
+#line 2618 "libyara/grammar.y"
       {
         (yyval.expression) = (yyvsp[-1].expression);
       }
-#line 4746 "libyara/grammar.c"
+#line 4758 "libyara/grammar.c"
     break;
 
   case 144: /* primary_expression: "<filesize>"  */
-#line 2610 "libyara/grammar.y"
+#line 2622 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_emit(
             yyscanner, OP_FILESIZE, NULL));
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = YR_UNDEFINED;
       }
-#line 4758 "libyara/grammar.c"
+#line 4771 "libyara/grammar.c"
     break;
 
   case 145: /* primary_expression: "<entrypoint>"  */
-#line 2618 "libyara/grammar.y"
+#line 2631 "libyara/grammar.y"
       {
         yywarning(yyscanner,
             "using deprecated \"entrypoint\" keyword. Use the \"entry_point\" "
@@ -4768,13 +4781,14 @@ yyreduce:
             yyscanner, OP_ENTRYPOINT, NULL));
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = YR_UNDEFINED;
       }
-#line 4774 "libyara/grammar.c"
+#line 4788 "libyara/grammar.c"
     break;
 
   case 146: /* primary_expression: "integer function" '(' primary_expression ')'  */
-#line 2630 "libyara/grammar.y"
+#line 2644 "libyara/grammar.y"
       {
         check_type((yyvsp[-1].expression), EXPRESSION_TYPE_INTEGER, "intXXXX or uintXXXX");
 
@@ -4786,35 +4800,38 @@ yyreduce:
             yyscanner, (uint8_t) (OP_READ_INT + (yyvsp[-3].integer)), NULL));
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = OP_READ_INT + (yyvsp[-3].integer);
         (yyval.expression).value.integer = YR_UNDEFINED;
       }
-#line 4792 "libyara/grammar.c"
+#line 4807 "libyara/grammar.c"
     break;
 
   case 147: /* primary_expression: "integer number"  */
-#line 2644 "libyara/grammar.y"
+#line 2659 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_emit_push_const(yyscanner, (yyvsp[0].integer)));
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = (yyvsp[0].integer);
       }
-#line 4803 "libyara/grammar.c"
+#line 4819 "libyara/grammar.c"
     break;
 
   case 148: /* primary_expression: "floating point number"  */
-#line 2651 "libyara/grammar.y"
+#line 2667 "libyara/grammar.y"
       {
         fail_if_error(yr_parser_emit_with_arg_double(
             yyscanner, OP_PUSH, (yyvsp[0].double_), NULL, NULL));
 
         (yyval.expression).type = EXPRESSION_TYPE_FLOAT;
+        (yyval.expression).read_int_opcode = 0;
       }
-#line 4814 "libyara/grammar.c"
+#line 4831 "libyara/grammar.c"
     break;
 
   case 149: /* primary_expression: "text string"  */
-#line 2658 "libyara/grammar.y"
+#line 2675 "libyara/grammar.y"
       {
         YR_ARENA_REF ref;
 
@@ -4837,13 +4854,14 @@ yyreduce:
         fail_if_error(result);
 
         (yyval.expression).type = EXPRESSION_TYPE_STRING;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.sized_string_ref = ref;
       }
-#line 4843 "libyara/grammar.c"
+#line 4861 "libyara/grammar.c"
     break;
 
   case 150: /* primary_expression: "string count" "<in>" range  */
-#line 2683 "libyara/grammar.y"
+#line 2701 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_string_identifier(
             yyscanner, (yyvsp[-2].c_string), OP_COUNT_IN, YR_UNDEFINED);
@@ -4853,13 +4871,14 @@ yyreduce:
         fail_if_error(result);
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = YR_UNDEFINED;
       }
-#line 4859 "libyara/grammar.c"
+#line 4878 "libyara/grammar.c"
     break;
 
   case 151: /* primary_expression: "string count"  */
-#line 2695 "libyara/grammar.y"
+#line 2714 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_string_identifier(
             yyscanner, (yyvsp[0].c_string), OP_COUNT, YR_UNDEFINED);
@@ -4869,13 +4888,14 @@ yyreduce:
         fail_if_error(result);
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = YR_UNDEFINED;
       }
-#line 4875 "libyara/grammar.c"
+#line 4895 "libyara/grammar.c"
     break;
 
   case 152: /* primary_expression: "string offset" '[' primary_expression ']'  */
-#line 2707 "libyara/grammar.y"
+#line 2727 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_string_identifier(
             yyscanner, (yyvsp[-3].c_string), OP_OFFSET, YR_UNDEFINED);
@@ -4885,13 +4905,14 @@ yyreduce:
         fail_if_error(result);
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = YR_UNDEFINED;
       }
-#line 4891 "libyara/grammar.c"
+#line 4912 "libyara/grammar.c"
     break;
 
   case 153: /* primary_expression: "string offset"  */
-#line 2719 "libyara/grammar.y"
+#line 2740 "libyara/grammar.y"
       {
         int result = yr_parser_emit_push_const(yyscanner, 1);
 
@@ -4904,13 +4925,14 @@ yyreduce:
         fail_if_error(result);
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = YR_UNDEFINED;
       }
-#line 4910 "libyara/grammar.c"
+#line 4932 "libyara/grammar.c"
     break;
 
   case 154: /* primary_expression: "string length" '[' primary_expression ']'  */
-#line 2734 "libyara/grammar.y"
+#line 2756 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_string_identifier(
             yyscanner, (yyvsp[-3].c_string), OP_LENGTH, YR_UNDEFINED);
@@ -4920,13 +4942,14 @@ yyreduce:
         fail_if_error(result);
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = YR_UNDEFINED;
       }
-#line 4926 "libyara/grammar.c"
+#line 4949 "libyara/grammar.c"
     break;
 
   case 155: /* primary_expression: "string length"  */
-#line 2746 "libyara/grammar.y"
+#line 2769 "libyara/grammar.y"
       {
         int result = yr_parser_emit_push_const(yyscanner, 1);
 
@@ -4939,13 +4962,14 @@ yyreduce:
         fail_if_error(result);
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = YR_UNDEFINED;
       }
-#line 4945 "libyara/grammar.c"
+#line 4969 "libyara/grammar.c"
     break;
 
   case 156: /* primary_expression: identifier  */
-#line 2761 "libyara/grammar.y"
+#line 2785 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -4958,13 +4982,16 @@ yyreduce:
           {
             case OBJECT_TYPE_INTEGER:
               (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+              (yyval.expression).read_int_opcode = 0;
               (yyval.expression).value.integer = (yyvsp[0].expression).value.object->value.i;
               break;
             case OBJECT_TYPE_FLOAT:
               (yyval.expression).type = EXPRESSION_TYPE_FLOAT;
+              (yyval.expression).read_int_opcode = 0;
               break;
             case OBJECT_TYPE_STRING:
               (yyval.expression).type = EXPRESSION_TYPE_STRING;
+              (yyval.expression).read_int_opcode = 0;
               (yyval.expression).value.sized_string_ref = YR_ARENA_NULL_REF;
               break;
             default:
@@ -4988,11 +5015,11 @@ yyreduce:
 
         fail_if_error(result);
       }
-#line 4992 "libyara/grammar.c"
+#line 5019 "libyara/grammar.c"
     break;
 
   case 157: /* primary_expression: '-' primary_expression  */
-#line 2804 "libyara/grammar.y"
+#line 2831 "libyara/grammar.y"
       {
         int result = ERROR_SUCCESS;
 
@@ -5001,6 +5028,7 @@ yyreduce:
         if ((yyvsp[0].expression).type == EXPRESSION_TYPE_INTEGER)
         {
           (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+          (yyval.expression).read_int_opcode = 0;
           (yyval.expression).value.integer = ((yyvsp[0].expression).value.integer == YR_UNDEFINED) ?
               YR_UNDEFINED : (int64_t) (0 - (uint64_t) (yyvsp[0].expression).value.integer);
           result = yr_parser_emit(yyscanner, OP_INT_MINUS, NULL);
@@ -5008,16 +5036,17 @@ yyreduce:
         else if ((yyvsp[0].expression).type == EXPRESSION_TYPE_FLOAT)
         {
           (yyval.expression).type = EXPRESSION_TYPE_FLOAT;
+          (yyval.expression).read_int_opcode = 0;
           result = yr_parser_emit(yyscanner, OP_DBL_MINUS, NULL);
         }
 
         fail_if_error(result);
       }
-#line 5017 "libyara/grammar.c"
+#line 5046 "libyara/grammar.c"
     break;
 
   case 158: /* primary_expression: primary_expression '+' primary_expression  */
-#line 2825 "libyara/grammar.y"
+#line 2854 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_operation(
             yyscanner, "+", (yyvsp[-2].expression), (yyvsp[0].expression));
@@ -5043,20 +5072,22 @@ yyreduce:
           {
             (yyval.expression).value.integer = OPERATION(+, i1, i2);
             (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+            (yyval.expression).read_int_opcode = 0;
           }
         }
         else
         {
           (yyval.expression).type = EXPRESSION_TYPE_FLOAT;
+          (yyval.expression).read_int_opcode = 0;
         }
 
         fail_if_error(result);
       }
-#line 5056 "libyara/grammar.c"
+#line 5087 "libyara/grammar.c"
     break;
 
   case 159: /* primary_expression: primary_expression '-' primary_expression  */
-#line 2860 "libyara/grammar.y"
+#line 2891 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_operation(
             yyscanner, "-", (yyvsp[-2].expression), (yyvsp[0].expression));
@@ -5082,20 +5113,22 @@ yyreduce:
           {
             (yyval.expression).value.integer = OPERATION(-, i1, i2);
             (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+            (yyval.expression).read_int_opcode = 0;
           }
         }
         else
         {
           (yyval.expression).type = EXPRESSION_TYPE_FLOAT;
+          (yyval.expression).read_int_opcode = 0;
         }
 
         fail_if_error(result);
       }
-#line 5095 "libyara/grammar.c"
+#line 5128 "libyara/grammar.c"
     break;
 
   case 160: /* primary_expression: primary_expression '*' primary_expression  */
-#line 2895 "libyara/grammar.y"
+#line 2928 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_operation(
             yyscanner, "*", (yyvsp[-2].expression), (yyvsp[0].expression));
@@ -5121,20 +5154,22 @@ yyreduce:
           {
             (yyval.expression).value.integer = OPERATION(*, i1, i2);
             (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+            (yyval.expression).read_int_opcode = 0;
           }
         }
         else
         {
           (yyval.expression).type = EXPRESSION_TYPE_FLOAT;
+          (yyval.expression).read_int_opcode = 0;
         }
 
         fail_if_error(result);
       }
-#line 5134 "libyara/grammar.c"
+#line 5169 "libyara/grammar.c"
     break;
 
   case 161: /* primary_expression: primary_expression '\\' primary_expression  */
-#line 2930 "libyara/grammar.y"
+#line 2965 "libyara/grammar.y"
       {
         int result = yr_parser_reduce_operation(
             yyscanner, "\\", (yyvsp[-2].expression), (yyvsp[0].expression));
@@ -5160,20 +5195,22 @@ yyreduce:
           {
             (yyval.expression).value.integer = OPERATION(/, i1, i2);
             (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+            (yyval.expression).read_int_opcode = 0;
           }
         }
         else
         {
           (yyval.expression).type = EXPRESSION_TYPE_FLOAT;
+          (yyval.expression).read_int_opcode = 0;
         }
 
         fail_if_error(result);
       }
-#line 5173 "libyara/grammar.c"
+#line 5210 "libyara/grammar.c"
     break;
 
   case 162: /* primary_expression: primary_expression '%' primary_expression  */
-#line 2965 "libyara/grammar.y"
+#line 3002 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_INTEGER, "%");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_INTEGER, "%");
@@ -5184,17 +5221,18 @@ yyreduce:
         {
           (yyval.expression).value.integer = OPERATION(%, (yyvsp[-2].expression).value.integer, (yyvsp[0].expression).value.integer);
           (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+          (yyval.expression).read_int_opcode = 0;
         }
         else
         {
           fail_if_error(ERROR_DIVISION_BY_ZERO);
         }
       }
-#line 5194 "libyara/grammar.c"
+#line 5232 "libyara/grammar.c"
     break;
 
   case 163: /* primary_expression: primary_expression '^' primary_expression  */
-#line 2982 "libyara/grammar.y"
+#line 3020 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_INTEGER, "^");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_INTEGER, "^");
@@ -5202,13 +5240,14 @@ yyreduce:
         fail_if_error(yr_parser_emit(yyscanner, OP_BITWISE_XOR, NULL));
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = OPERATION(^, (yyvsp[-2].expression).value.integer, (yyvsp[0].expression).value.integer);
       }
-#line 5208 "libyara/grammar.c"
+#line 5247 "libyara/grammar.c"
     break;
 
   case 164: /* primary_expression: primary_expression '&' primary_expression  */
-#line 2992 "libyara/grammar.y"
+#line 3031 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_INTEGER, "^");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_INTEGER, "^");
@@ -5216,13 +5255,14 @@ yyreduce:
         fail_if_error(yr_parser_emit(yyscanner, OP_BITWISE_AND, NULL));
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = OPERATION(&, (yyvsp[-2].expression).value.integer, (yyvsp[0].expression).value.integer);
       }
-#line 5222 "libyara/grammar.c"
+#line 5262 "libyara/grammar.c"
     break;
 
   case 165: /* primary_expression: primary_expression '|' primary_expression  */
-#line 3002 "libyara/grammar.y"
+#line 3042 "libyara/grammar.y"
       {
         check_type((yyvsp[-2].expression), EXPRESSION_TYPE_INTEGER, "|");
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_INTEGER, "|");
@@ -5230,27 +5270,29 @@ yyreduce:
         fail_if_error(yr_parser_emit(yyscanner, OP_BITWISE_OR, NULL));
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = OPERATION(|, (yyvsp[-2].expression).value.integer, (yyvsp[0].expression).value.integer);
       }
-#line 5236 "libyara/grammar.c"
+#line 5277 "libyara/grammar.c"
     break;
 
   case 166: /* primary_expression: '~' primary_expression  */
-#line 3012 "libyara/grammar.y"
+#line 3053 "libyara/grammar.y"
       {
         check_type((yyvsp[0].expression), EXPRESSION_TYPE_INTEGER, "~");
 
         fail_if_error(yr_parser_emit(yyscanner, OP_BITWISE_NOT, NULL));
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
         (yyval.expression).value.integer = ((yyvsp[0].expression).value.integer == YR_UNDEFINED) ?
             YR_UNDEFINED : ~((yyvsp[0].expression).value.integer);
       }
-#line 5250 "libyara/grammar.c"
+#line 5292 "libyara/grammar.c"
     break;
 
   case 167: /* primary_expression: primary_expression "<<" primary_expression  */
-#line 3022 "libyara/grammar.y"
+#line 3064 "libyara/grammar.y"
       {
         int result;
 
@@ -5267,14 +5309,15 @@ yyreduce:
           (yyval.expression).value.integer = OPERATION(<<, (yyvsp[-2].expression).value.integer, (yyvsp[0].expression).value.integer);
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
 
         fail_if_error(result);
       }
-#line 5274 "libyara/grammar.c"
+#line 5317 "libyara/grammar.c"
     break;
 
   case 168: /* primary_expression: primary_expression ">>" primary_expression  */
-#line 3042 "libyara/grammar.y"
+#line 3085 "libyara/grammar.y"
       {
         int result;
 
@@ -5291,22 +5334,23 @@ yyreduce:
           (yyval.expression).value.integer = OPERATION(<<, (yyvsp[-2].expression).value.integer, (yyvsp[0].expression).value.integer);
 
         (yyval.expression).type = EXPRESSION_TYPE_INTEGER;
+        (yyval.expression).read_int_opcode = 0;
 
         fail_if_error(result);
       }
-#line 5298 "libyara/grammar.c"
+#line 5342 "libyara/grammar.c"
     break;
 
   case 169: /* primary_expression: regexp  */
-#line 3062 "libyara/grammar.y"
+#line 3106 "libyara/grammar.y"
       {
         (yyval.expression) = (yyvsp[0].expression);
       }
-#line 5306 "libyara/grammar.c"
+#line 5350 "libyara/grammar.c"
     break;
 
 
-#line 5310 "libyara/grammar.c"
+#line 5354 "libyara/grammar.c"
 
       default: break;
     }
@@ -5530,5 +5574,5 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 3067 "libyara/grammar.y"
+#line 3111 "libyara/grammar.y"
 

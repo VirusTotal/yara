@@ -667,6 +667,30 @@ static void test_warnings()
     }",
       ERROR_INVALID_VALUE);
 
+  assert_warning("rule test { condition: uint32(0) == 0x4464c457f }");
+  assert_warning("rule test { condition: 0x4464c457f == uint32(0) }");
+  assert_warning("rule test { condition: (uint32(0)) != 0x100000000 }");
+  assert_warning("rule test { condition: uint8(0) == 0x100 }");
+  assert_warning("rule test { condition: uint16be(0) == 0x10000 }");
+  assert_warning("rule test { condition: int8(0) == 128 }");
+  assert_warning("rule test { condition: int16(0) < -32769 }");
+  assert_warning("rule test { condition: int32be(0) == 2147483648 }");
+  assert_warning("rule test { condition: uint32(0) != -1 }");
+
+  assert_no_warnings("rule test { condition: uint32(0) == 0xffffffff }");
+  assert_no_warnings("rule test { condition: uint32be(0) == 0 }");
+  assert_no_warnings("rule test { condition: uint16(0) == 0xffff }");
+  assert_no_warnings("rule test { condition: uint8be(0) == 255 }");
+  assert_no_warnings("rule test { condition: int8(0) == -128 }");
+  assert_no_warnings("rule test { condition: int16be(0) == 32767 }");
+  assert_no_warnings("rule test { condition: int32(0) == -2147483648 }");
+  assert_no_warnings("rule test { condition: int32(0) == 2147483647 }");
+  assert_no_warnings("rule test { condition: filesize == 0x4464c457f }");
+  assert_no_warnings("rule test { condition: uint32(0) == filesize }");
+  assert_no_warnings("rule test { condition: uint8(0) + 1 == 0x100 }");
+  assert_no_warnings(
+      "rule test { condition: for any i in (1..2) : (i == 0x4464c457f) }");
+
   YR_DEBUG_FPRINTF(1, stderr, "} // %s()\n", __FUNCTION__);
 }
 

@@ -125,6 +125,8 @@ typedef struct _YR_EXPRESSION
     YR_ARENA_REF ref;
   } identifier;
 
+  int read_int_opcode;
+
 } YR_EXPRESSION;
 
 typedef void (*YR_COMPILER_CALLBACK_FUNC)(

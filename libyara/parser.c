@@ -1440,6 +1440,65 @@ static int _yr_parser_operator_to_opcode(const char* op, int expression_type)
   return OP_ERROR;
 }
 
+static const char* _yr_parser_integer_function_name(int opcode)
+{
+  static const char* names[] = {
+      "int8",
+      "int16",
+      "int32",
+      "uint8",
+      "uint16",
+      "uint32",
+      "int8be",
+      "int16be",
+      "int32be",
+      "uint8be",
+      "uint16be",
+      "uint32be"};
+
+  return names[opcode - OP_READ_INT];
+}
+
+static void _yr_parser_check_integer_function_operand(
+    yyscan_t yyscanner,
+    YR_EXPRESSION function_expression,
+    YR_EXPRESSION value_expression)
+{
+  if (function_expression.read_int_opcode < OP_READ_INT ||
+      function_expression.read_int_opcode > OP_UINT32BE ||
+      value_expression.type != EXPRESSION_TYPE_INTEGER ||
+      IS_UNDEFINED(value_expression.value.integer))
+  {
+    return;
+  }
+
+  int index = function_expression.read_int_opcode - OP_READ_INT;
+  int width = 8 << (index % 3);
+  int64_t min_value;
+  int64_t max_value;
+
+  if (index % 6 < 3)
+  {
+    min_value = -((int64_t) 1 << (width - 1));
+    max_value = ((int64_t) 1 << (width - 1)) - 1;
+  }
+  else
+  {
+    min_value = 0;
+    max_value = ((int64_t) 1 << width) - 1;
+  }
+
+  if (value_expression.value.integer < min_value ||
+      value_expression.value.integer > max_value)
+  {
+    yywarning(
+        yyscanner,
+        "value %" PRId64 " does not fit in %s()",
+        value_expression.value.integer,
+        _yr_parser_integer_function_name(function_expression.read_int_opcode));
+  }
+}
+
 int yr_parser_reduce_operation(
     yyscan_t yyscanner,
     const char* op,
@@ -1449,6 +1508,14 @@ int yr_parser_reduce_operation(
   int expression_type;
 
   YR_COMPILER* compiler = yyget_extra(yyscanner);
+
+  if (op[0] == '<' || op[0] == '>' || op[1] == '=')
+  {
+    _yr_parser_check_integer_function_operand(
+        yyscanner, left_operand, right_operand);
+    _yr_parser_check_integer_function_operand(
+        yyscanner, right_operand, left_operand);
+  }
 
   if ((left_operand.type == EXPRESSION_TYPE_INTEGER ||
        left_operand.type == EXPRESSION_TYPE_FLOAT) &&
